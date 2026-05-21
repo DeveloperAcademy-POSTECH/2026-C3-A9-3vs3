@@ -1,4 +1,4 @@
-# 2026-C3-A9-3to3
+# 2026-C3-A9-3vs3
 
 ## 📱 [Project/App Name]
 
