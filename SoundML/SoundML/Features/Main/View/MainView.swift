@@ -9,7 +9,7 @@ import SwiftUI
 
 struct MainView: View {
     var body: some View {
-        Text("test1")
+        Text("test2")
     }
 }
 
