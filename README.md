@@ -33,4 +33,4 @@ Swift
 
 ## Authors
 
-@mju0805, @DevKEI-iOS, @daychae @, @, @
+@mju0805, @DevKEI-iOS, @daychae @Chris44444444, @, @
