@@ -16,6 +16,7 @@ struct BadgeButton: View {
         Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
     }
 }
+//test3
 
 #Preview {
     BadgeButton()
