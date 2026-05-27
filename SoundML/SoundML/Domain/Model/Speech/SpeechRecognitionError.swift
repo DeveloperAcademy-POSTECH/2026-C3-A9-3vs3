@@ -12,6 +12,7 @@ enum SpeechRecognitionError: LocalizedError {
     case speechPermissionDenied
     case microphonePermissionDenied
     case audioEngineUnavailable
+    case recognitionAlreadyRunning
 
     var errorDescription: String? {
         switch self {
@@ -23,6 +24,8 @@ enum SpeechRecognitionError: LocalizedError {
             return "마이크 권한이 필요합니다."
         case .audioEngineUnavailable:
             return "오디오 입력을 시작할 수 없습니다."
+        case .recognitionAlreadyRunning:
+            return "이미 음성 인식이 진행 중입니다."
         }
     }
 }
