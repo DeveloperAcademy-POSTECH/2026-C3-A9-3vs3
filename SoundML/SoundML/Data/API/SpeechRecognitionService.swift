@@ -23,8 +23,9 @@ final class SpeechRecognitionService {
     // speech의 추론을 위한 contextualStrings
     private let contextualStrings: [String] = []
 
-    init(recognizer: SFSpeechRecognizer?) {
+    init(recognizer: SFSpeechRecognizer, request: SFSpeechAudioBufferRecognitionRequest) {
         self.recognizer = SFSpeechRecognizer(locale: Locale(identifier: "ko-KR"))
+        self.request = SFSpeechAudioBufferRecognitionRequest()
     }
 
     @MainActor
@@ -74,19 +75,17 @@ final class SpeechRecognitionService {
         // 오디오 세션 활성화, notifyOthersOnDeactivation: 음성 인식 후, 다른 앱에서 소리 키움
         try audioSession.setActive(true, options: .notifyOthersOnDeactivation)
 
-        let request = SFSpeechAudioBufferRecognitionRequest()
         // STT 실시간 반환
-        request.shouldReportPartialResults = true
+        request?.shouldReportPartialResults = true
         // 자동으로 구두점 텍스트 추가
-        request.addsPunctuation = true
-        self.request = request
+        request?.addsPunctuation = true
 
         // inputNode를 통해 마이크 입력 들고옴
         let inputNode = audioEngine.inputNode
         let recordingFormat = inputNode.outputFormat(forBus: 0)
         // 오디오 데이터 buffer 단위로 캡처,
         inputNode.installTap(onBus: 0, bufferSize: 1024, format: recordingFormat) { buffer, _ in
-            request.append(buffer)
+            self.request?.append(buffer)
         }
 
         self.audioEngine.prepare()
@@ -96,8 +95,8 @@ final class SpeechRecognitionService {
             cleanupRecognition(cancelTask: true, reportCleanupError: false)
             throw error
         }
-
-        self.recognitionTask = recognizer.recognitionTask(with: request) {
+        
+        self.recognitionTask = recognizer.recognitionTask(with: request!) {
             [weak self] result, error in
             guard let self else { return }
 
