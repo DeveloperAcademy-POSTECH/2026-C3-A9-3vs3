@@ -9,6 +9,7 @@ import AVFoundation
 import Foundation
 import Speech
 
+@MainActor
 final class SpeechRecognitionService {
     private let audioEngine = AVAudioEngine()
     private let recognizer: SFSpeechRecognizer?
@@ -23,9 +24,8 @@ final class SpeechRecognitionService {
     // speech의 추론을 위한 contextualStrings
     private let contextualStrings: [String] = []
 
-    init(recognizer: SFSpeechRecognizer, request: SFSpeechAudioBufferRecognitionRequest) {
-        self.recognizer = SFSpeechRecognizer(locale: Locale(identifier: "ko-KR"))
-        self.request = SFSpeechAudioBufferRecognitionRequest()
+    init(locale: Locale = Locale(identifier: "ko-KR")) {
+        self.recognizer = SFSpeechRecognizer(locale: locale)
     }
 
     @MainActor
@@ -69,6 +69,10 @@ final class SpeechRecognitionService {
         shouldReportRecognitionErrors = true
         transcript = nil
 
+        let recognitionRequest = SFSpeechAudioBufferRecognitionRequest()
+        recognitionRequest.contextualStrings = contextualStrings
+        self.request = recognitionRequest
+
         let audioSession = AVAudioSession.sharedInstance()
         // record: 녹음 전용, measurement: 고품질 오디오 캡처, duckOthers: 앱 활성화 시 다른 오디오 볼륨 줄임
         try audioSession.setCategory(.record, mode: .measurement, options: .duckOthers)
@@ -76,16 +80,16 @@ final class SpeechRecognitionService {
         try audioSession.setActive(true, options: .notifyOthersOnDeactivation)
 
         // STT 실시간 반환
-        request?.shouldReportPartialResults = true
+        recognitionRequest.shouldReportPartialResults = true
         // 자동으로 구두점 텍스트 추가
-        request?.addsPunctuation = true
+        recognitionRequest.addsPunctuation = true
 
         // inputNode를 통해 마이크 입력 들고옴
         let inputNode = audioEngine.inputNode
         let recordingFormat = inputNode.outputFormat(forBus: 0)
         // 오디오 데이터 buffer 단위로 캡처,
         inputNode.installTap(onBus: 0, bufferSize: 1024, format: recordingFormat) { buffer, _ in
-            self.request?.append(buffer)
+            recognitionRequest.append(buffer)
         }
 
         self.audioEngine.prepare()
@@ -96,7 +100,7 @@ final class SpeechRecognitionService {
             throw error
         }
         
-        self.recognitionTask = recognizer.recognitionTask(with: request!) {
+        self.recognitionTask = recognizer.recognitionTask(with: recognitionRequest) {
             [weak self] result, error in
             guard let self else { return }
 
