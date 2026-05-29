@@ -11,7 +11,7 @@ import Speech
 
 final class SpeechRecognitionService {
     private let audioEngine = AVAudioEngine()
-    private let recognizer = SFSpeechRecognizer(locale: Locale(identifier: "ko-KR"))
+    private let recognizer: SFSpeechRecognizer?
     private var request: SFSpeechAudioBufferRecognitionRequest?
     private var recognitionTask: SFSpeechRecognitionTask?
     private var shouldReportRecognitionErrors = true
@@ -23,7 +23,9 @@ final class SpeechRecognitionService {
     // speech의 추론을 위한 contextualStrings
     private let contextualStrings: [String] = []
 
-    init() {}
+    init(recognizer: SFSpeechRecognizer?) {
+        self.recognizer = SFSpeechRecognizer(locale: Locale(identifier: "ko-KR"))
+    }
 
     @MainActor
     var isRecording: Bool {
