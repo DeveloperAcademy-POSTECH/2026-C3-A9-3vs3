@@ -33,7 +33,7 @@ final class SpeechRecognitionService {
         audioEngine.isRunning
     }
 
-    // Speech, 마이크 권한 요청
+    /// 마이크 권한, Speech 권한 요청
     func requestAuthorization() async throws {
         let speechAuthStatus = await withCheckedContinuation { continuation in
             SFSpeechRecognizer.requestAuthorization { status in
@@ -73,21 +73,16 @@ final class SpeechRecognitionService {
         recognitionRequest.contextualStrings = contextualStrings
         self.request = recognitionRequest
 
+        // AVAudioSession 기본 세팅
         let audioSession = AVAudioSession.sharedInstance()
-        // record: 녹음 전용, measurement: 고품질 오디오 캡처, duckOthers: 앱 활성화 시 다른 오디오 볼륨 줄임
         try audioSession.setCategory(.record, mode: .measurement, options: .duckOthers)
-        // 오디오 세션 활성화, notifyOthersOnDeactivation: 음성 인식 후, 다른 앱에서 소리 키움
         try audioSession.setActive(true, options: .notifyOthersOnDeactivation)
 
-        // STT 실시간 반환
         recognitionRequest.shouldReportPartialResults = true
-        // 자동으로 구두점 텍스트 추가
         recognitionRequest.addsPunctuation = true
 
-        // inputNode를 통해 마이크 입력 들고옴
         let inputNode = audioEngine.inputNode
         let recordingFormat = inputNode.outputFormat(forBus: 0)
-        // 오디오 데이터 buffer 단위로 캡처,
         inputNode.installTap(onBus: 0, bufferSize: 1024, format: recordingFormat) { buffer, _ in
             recognitionRequest.append(buffer)
         }
