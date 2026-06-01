@@ -10,9 +10,22 @@
 		B71647B42FC42DC800D2B68B /* SoundML.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SoundML.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		C13976852FC9837B00610A90 /* Exceptions for "SoundML" folder in "SoundML" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = B71647B32FC42DC800D2B68B /* SoundML */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		B71647B62FC42DC800D2B68B /* SoundML */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				C13976852FC9837B00610A90 /* Exceptions for "SoundML" folder in "SoundML" target */,
+			);
 			path = SoundML;
 			sourceTree = "<group>";
 		};
@@ -255,6 +268,7 @@
 				DEVELOPMENT_TEAM = "";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = SoundML/Info.plist;
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "SoundML needs microphone access to recognize speech.";
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "SoundML uses speech recognition to convert your voice to text.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -296,6 +310,7 @@
 				DEVELOPMENT_TEAM = "";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = SoundML/Info.plist;
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "SoundML needs microphone access to recognize speech.";
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "SoundML uses speech recognition to convert your voice to text.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;

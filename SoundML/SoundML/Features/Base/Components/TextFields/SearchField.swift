@@ -1,0 +1,39 @@
+//
+//  SearchField.swift
+//  SoundML
+//
+//  Created by 하진엽 on 5/31/26.
+//
+
+import SwiftUI
+
+struct SearchField: View {
+    @Binding var text: String
+    
+    var body: some View {
+        HStack(alignment:.center, spacing: 8){
+            Image("Search")
+                .renderingMode(.template)
+                .resizable()
+                .aspectRatio(contentMode: .fill)
+                .frame(width: 20, height: 20)
+                .foregroundStyle(Color("Gray#1"))
+            TextField(
+                "",
+                text: $text,
+                prompt: Text("'애자일'이 뭐죠?'")
+                    .font(.custom("Pretendard-Medium", size: 16))
+                    .foregroundStyle(Color("Gray#1"))
+            )
+            .foregroundStyle(.black)
+            .pretendard(.medium, size: 16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.all, 16)
+        .overlay {
+            RoundedRectangle(cornerRadius: 16)
+                .strokeBorder(Color("Stroke"), lineWidth: 1)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
