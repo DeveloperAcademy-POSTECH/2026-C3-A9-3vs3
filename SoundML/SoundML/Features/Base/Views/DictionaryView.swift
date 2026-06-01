@@ -46,7 +46,7 @@ struct DictionaryView: View {
             VStack(alignment: .leading, spacing: 0) {
                 DictionaryBar()
 
-                SearchField(text: $searchText, placeholder: "검색어를 입력하세요")
+                SearchField(text: $searchText)
                     .padding(.horizontal, 16)
                     .padding(.top, 24)
                     .onSubmit(addCurrentSearchTerm)
@@ -72,7 +72,7 @@ struct DictionaryView: View {
                 .padding(.trailing, 8)
                 .padding(.bottom, 142)
 
-            TabBar(selectedTab: .dictionary)
+            TabBar()
                 .padding(.bottom, 34)
                 .frame(maxWidth: .infinity, alignment: .center)
         }
