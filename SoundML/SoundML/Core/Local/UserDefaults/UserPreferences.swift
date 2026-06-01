@@ -2,7 +2,7 @@
 //  UserPreferences.swift
 //  SoundML
 //
-//  Created by Codex on 6/1/26.
+//  Created by 케이 on 6/1/26.
 //
 
 import Foundation
@@ -14,6 +14,8 @@ struct UserPreferences {
     init(userDefaults: UserDefaults = .standard) {
         self.userDefaults = userDefaults
     }
+
+    // MARK: - User Settings
 
     var nickname: String {
         get {
@@ -53,9 +55,11 @@ struct UserPreferences {
         }
     }
 
+    // MARK: - App Flow
+
     /// 저장된 값이 없으면 앱 설치 후 첫 실행 상태로 보고 true를 반환합니다.
     var isFirstLaunch: Bool {
-        get {
+        get {ㅋ
             guard userDefaults.object(forKey: AppStorageKey.isFirstLaunch) != nil else {
                 return true
             }
@@ -64,24 +68,6 @@ struct UserPreferences {
         }
         set {
             userDefaults.set(newValue, forKey: AppStorageKey.isFirstLaunch)
-        }
-    }
-
-    var hasSeenMicrophonePermissionGuide: Bool {
-        get {
-            userDefaults.bool(forKey: AppStorageKey.hasSeenMicrophonePermissionGuide)
-        }
-        set {
-            userDefaults.set(newValue, forKey: AppStorageKey.hasSeenMicrophonePermissionGuide)
-        }
-    }
-
-    var hasRequestedMicrophonePermission: Bool {
-        get {
-            userDefaults.bool(forKey: AppStorageKey.hasRequestedMicrophonePermission)
-        }
-        set {
-            userDefaults.set(newValue, forKey: AppStorageKey.hasRequestedMicrophonePermission)
         }
     }
 }
