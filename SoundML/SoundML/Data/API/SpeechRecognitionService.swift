@@ -21,11 +21,15 @@ final class SpeechRecognitionService {
     var onTranscript: ((String) -> Void)?
     var onError: ((Error) -> Void)?
 
-    // speech의 추론을 위한 contextualStrings
-    private let contextualStrings: [String] = []
+    private let contextualStrings: [String]
 
-    init(locale: Locale = Locale(identifier: "ko-KR")) {
+    convenience init(locale: Locale = Locale(identifier: "ko-KR")) {
+        self.init(locale: locale, contextualStrings: ProperNoun.contextualStrings)
+    }
+
+    init(locale: Locale, contextualStrings: [String]) {
         self.recognizer = SFSpeechRecognizer(locale: locale)
+        self.contextualStrings = contextualStrings
     }
 
     @MainActor
