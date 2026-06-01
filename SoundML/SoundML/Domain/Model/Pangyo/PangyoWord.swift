@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct PangyoWord: Codable, Identifiable, Hashable {
+struct PangyoWord: Decodable, Identifiable, Hashable {
     let id: Int
     let word: String
     let englishWord: String
