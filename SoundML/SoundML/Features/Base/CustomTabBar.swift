@@ -2,18 +2,30 @@ import SwiftUI
 
 struct CustomTabBar: View {
     @State private var selectedTab = 0
+    @State private var isRecording = false
+    @State private var pulseAnim = false
     @Namespace private var animationNamespace
     
     let tabs = [
-        ("house", "홈"),
-        ("mic", "마이크"),
-        ("book.closed", "사전")
+        ("Home", "홈"),
+        ("Mic", "마이크"),
+        ("Book", "사전")
     ]
 
     var body: some View {
         GeometryReader { geometry in
             ZStack(alignment: .bottom) {
-                Color.white
+
+                ZStack {
+                    if selectedTab == 0 {
+                        HomeView()
+                    } else if selectedTab == 1 {
+                        Color.white.ignoresSafeArea()
+                    } else if selectedTab == 2 {
+                        Color.white.ignoresSafeArea() 
+                    }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             
                 ZStack {
                     Circle()
@@ -25,52 +37,89 @@ struct CustomTabBar: View {
                 .frame(height: geometry.size.height / 2)
                 .clipped()
 
-                HStack(spacing: selectedTab == 1 ? 30 : 10) {
+                // 3. 탭 버튼 영역
+                HStack(alignment: .center, spacing: selectedTab == 1 ? 36 : 12) {
                     ForEach(0..<tabs.count, id: \.self) { index in
                         Button(action: {
-                            withAnimation(.easeInOut(duration: 0.3)) {
-                                selectedTab = index
+                            withAnimation(.easeInOut(duration: 0.25)) {
+                                if index == 1 && selectedTab == 1 {
+                                    isRecording.toggle()
+                                } else {
+                                    selectedTab = index
+                                    isRecording = false
+                                }
                             }
                         }) {
                             ZStack {
                                 if selectedTab == index {
+                                    if index == 1 && isRecording {
+                                        Circle()
+                                            .foregroundStyle(.white)
+                                            .frame(width: pulseAnim ? 120 : 96, height: pulseAnim ? 120 : 96)
+                                            .onAppear {
+                                                withAnimation(.easeInOut(duration: 0.5).repeatForever(autoreverses: true)) {
+                                                    pulseAnim = true
+                                                }
+                                            }
+                                            .onDisappear {
+                                                pulseAnim = false
+                                            }
+                                    }
+                                    
                                     Circle()
-                                        .fill(Color.white)
+                                        .foregroundStyle((index == 1 && isRecording) ? .black : .white)
                                         .frame(
-                                            width: (selectedTab == 1 && index == 1) ? 86 : 48,
-                                            height: (selectedTab == 1 && index == 1) ? 86 : 48
+                                            width: (selectedTab == 1 && index == 1) ? 72 : 48,
+                                            height: (selectedTab == 1 && index == 1) ? 72 : 48
                                         )
                                         .matchedGeometryEffect(id: "bg", in: animationNamespace)
                                 }
                                 
                                 if index == 1 && selectedTab == 1 {
-                                    Image(systemName: "mic")
-                                        .font(.system(size: 34, weight: .medium))
-                                        .foregroundColor(.black)
+                                    if isRecording {
+                                        Image("SoundIcon")
+                                            .resizable()
+                                            .aspectRatio(contentMode: .fit)
+                                            .frame(width: 36, height: 36)
+                                    } else {
+                                        Image(tabs[index].0)
+                                            .renderingMode(.template)
+                                            .resizable()
+                                            .aspectRatio(contentMode: .fit)
+                                            .frame(width: 36, height: 36)
+                                            .foregroundStyle(.black)
+                                    }
                                 } else {
-                                    Image(systemName: tabs[index].0)
-                                        .font(.system(size: 20, weight: .medium))
-                                        .foregroundColor(selectedTab == index ? .black : .white)
+                                    Image(tabs[index].0)
+                                        .renderingMode(.template)
+                                        .resizable()
+                                        .aspectRatio(contentMode: .fill)
+                                        .frame(width: 24, height: 24)
+                                        .foregroundStyle(selectedTab == index ? .black : .white)
                                 }
                             }
-                            .frame(
-                                width: selectedTab == 1 ? ((index == 1) ? 120 : 50) : 50,
-                                height: selectedTab == 1 ? ((index == 1) ? 120 : 50) : 55
-                            )
+                            .frame(width: 48, height: 48)
                         }
+                        .buttonStyle(PlainButtonStyle())
                     }
                 }
-                .frame(width: selectedTab == 1 ? nil : 192, height: selectedTab == 1 ? 150 : 72)
-                .background(selectedTab == 1 ? Color.clear : Color(red: 0.1, green: 0.1, blue: 0.1))
-                .cornerRadius(80)
-                .padding(.bottom, selectedTab == 1 ? 10 : 40)
+                .padding(.all, selectedTab == 1 ? 0 : 12)
+                .frame(width: selectedTab == 1 ? 216 : 192, height: selectedTab == 1 ? 72 : 72)
+                .background {
+                    if selectedTab == 1 {
+                        Color.clear
+                    } else {
+                        RoundedRectangle(cornerRadius: 100)
+                            .foregroundStyle(Color("BG#2"))
+                    }
+                }
+                .padding(.bottom, selectedTab == 1 ? 58 : 34)
                 .zIndex(3)
             }
         }
         .ignoresSafeArea()
     }
 }
-
 #Preview {
     CustomTabBar()
 }
