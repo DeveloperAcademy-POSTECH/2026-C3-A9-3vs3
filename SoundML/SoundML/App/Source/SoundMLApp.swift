@@ -11,7 +11,7 @@ import SwiftUI
 struct SoundMLApp: App {
     var body: some Scene {
         WindowGroup {
-            MainView()
+            MainContainerView()
         }
     }
 }
