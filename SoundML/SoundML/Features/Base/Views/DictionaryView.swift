@@ -1,0 +1,159 @@
+//
+//  DictionaryView.swift
+//  SoundML
+//
+//  Created by Day Chae on 6/1/26.
+//
+
+import SwiftUI
+
+struct DictionaryView: View {
+    @State private var searchText: String = ""
+    @State private var recentTerms: [String] = ["씨레벨", "아삽", "얼라인", "듀데잇"]
+
+    private let words: [DictionaryWord] = [
+        DictionaryWord(term: "씨레벨", englishTerm: "C-Level", definition: "기업의 최고 경영진. 전략적인 의사결정을 내리고 기업의 방향을 설정하는 사람들", initialConsonant: "ㅆ", aliases: ["c-level", "C-Level", "임원", "경영진"]),
+        DictionaryWord(term: "아삽", englishTerm: "As Soon As Possible", definition: "가능한 한 빨리 업무를 처리해야 하는 상황에서 사용", initialConsonant: "ㅇ", aliases: ["ASAP", "asap", "에이셉"]),
+        DictionaryWord(term: "얼라인", englishTerm: "Align", definition: "목표나 전략을 일치시키는 것", initialConsonant: "ㅇ", aliases: ["align", "정렬", "일치"]),
+        DictionaryWord(term: "듀데잇", englishTerm: "Due Date", definition: "특정 작업이나 프로젝트의 완료 기한", initialConsonant: "ㄷ", aliases: ["due date", "마감일", "기한"]),
+        DictionaryWord(term: "애자일", englishTerm: "Agile", definition: "상황에 따라 유연하고 빠르게 일하는 방식", initialConsonant: "ㅇ", aliases: ["agile", "민첩한", "스크럼"]),
+        DictionaryWord(term: "린", englishTerm: "Lean", definition: "낭비를 최소화하고 효율성을 극대화해서 빠르게 일하는 방식", initialConsonant: "ㄹ", aliases: ["lean", "효율", "낭비 제거"]),
+        DictionaryWord(term: "컨펌", englishTerm: "Confirm", definition: "확인하거나 승인하는 과정", initialConsonant: "ㅋ", aliases: ["confirm", "확인", "승인"]),
+        DictionaryWord(term: "피드백", englishTerm: "Feedback", definition: "작업에 대한 의견이나 평가", initialConsonant: "ㅍ", aliases: ["feedback", "의견", "평가"])
+    ]
+
+    private let consonants = ["ㄱ", "ㄴ", "ㄷ", "ㄹ", "ㅁ", "ㅂ", "ㅅ", "ㅇ", "ㅈ", "ㅊ", "ㅋ", "ㅌ", "ㅍ", "ㅎ"]
+
+    private var filteredWords: [DictionaryWord] {
+        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+
+        guard !query.isEmpty else {
+            return words
+        }
+
+        return words.filter { word in
+            word.term.localizedCaseInsensitiveContains(query)
+            || word.englishTerm.localizedCaseInsensitiveContains(query)
+            || word.definition.localizedCaseInsensitiveContains(query)
+            || word.aliases.contains { $0.localizedCaseInsensitiveContains(query) }
+        }
+    }
+
+    var body: some View {
+        ZStack(alignment: .bottomTrailing) {
+            Color.white.ignoresSafeArea()
+
+            VStack(alignment: .leading, spacing: 0) {
+                DictionaryBar()
+
+                SearchField(text: $searchText, placeholder: "검색어를 입력하세요")
+                    .padding(.horizontal, 16)
+                    .padding(.top, 24)
+                    .onSubmit(addCurrentSearchTerm)
+
+                ScrollView(.vertical, showsIndicators: false) {
+                    VStack(alignment: .leading, spacing: 28) {
+                        recentSearchSection
+
+                        VStack(alignment: .leading, spacing: 0) {
+                            ForEach(filteredWords) { word in
+                                SearchResults(term: word.term, engTerm: word.englishTerm, definition: word.definition)
+                            }
+                        }
+                        .padding(.horizontal, 16)
+                    }
+                    .padding(.top, 28)
+                    .padding(.bottom, 120)
+                }
+            }
+            .ignoresSafeArea(edges: .top)
+
+            alphabetIndex
+                .padding(.trailing, 8)
+                .padding(.bottom, 142)
+
+            TabBar(selectedTab: .dictionary)
+                .padding(.bottom, 34)
+                .frame(maxWidth: .infinity, alignment: .center)
+        }
+        .navigationBarBackButtonHidden(true)
+    }
+
+    private var recentSearchSection: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            HStack(alignment: .center) {
+                Text("최근 검색어")
+                    .pretendard(.semibold, size: 20)
+                    .foregroundStyle(.black)
+                    .frame(height: 28)
+
+                Spacer()
+
+                Button("전체 삭제") {
+                    recentTerms.removeAll()
+                }
+                .pretendard(.medium, size: 16)
+                .foregroundStyle(Color("Gray#1"))
+                .frame(height: 22)
+            }
+            .padding(.horizontal, 16)
+
+            if !recentTerms.isEmpty {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 12) {
+                        ForEach(recentTerms, id: \.self) { term in
+                            Button {
+                                searchText = term
+                            } label: {
+                                SearchTermButton(title: term)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    .padding(.horizontal, 16)
+                }
+            }
+        }
+    }
+
+    private var alphabetIndex: some View {
+        VStack(spacing: 9) {
+            ForEach(consonants, id: \.self) { consonant in
+                Text(consonant)
+                    .pretendard(.semibold, size: 11)
+                    .foregroundStyle(.white)
+                    .frame(width: 24, height: 11)
+            }
+        }
+        .padding(.vertical, 16)
+        .frame(width: 36)
+        .background {
+            Capsule()
+                .fill(Color("BG#2"))
+        }
+    }
+
+    private func addCurrentSearchTerm() {
+        let trimmedSearchText = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+
+        guard !trimmedSearchText.isEmpty else {
+            return
+        }
+
+        recentTerms.removeAll { $0 == trimmedSearchText }
+        recentTerms.insert(trimmedSearchText, at: 0)
+    }
+}
+
+private struct DictionaryWord: Identifiable {
+    let id = UUID()
+    let term: String
+    let englishTerm: String
+    let definition: String
+    let initialConsonant: String
+    let aliases: [String]
+}
+
+#Preview {
+    DictionaryView()
+}
