@@ -8,22 +8,35 @@
 import SwiftUI
 
 struct SearchTermButton: View {
-    
     let title: String
-    
+    var onSelect: (() -> Void)? = nil
+    var onDelete: (() -> Void)? = nil
+
     var body: some View {
-        
-        HStack{
-            Text(title)
-                .pretendard(.medium, size: 16)
-                .foregroundStyle(.black)
-                .frame(height: 22)
-            Image("X")
-                .renderingMode(.template)
-                .resizable()
-                .aspectRatio(contentMode: .fill)
-                .frame(width: 16, height: 16)
-                .foregroundStyle(Color("Gray#1"))
+        HStack(spacing: 8) {
+            Button {
+                onSelect?()
+            } label: {
+                Text(title)
+                    .pretendard(.medium, size: 16)
+                    .foregroundStyle(.black)
+                    .frame(height: 22)
+            }
+            .buttonStyle(.plain)
+            .disabled(onSelect == nil)
+
+            Button {
+                onDelete?()
+            } label: {
+                Image("X")
+                    .renderingMode(.template)
+                    .resizable()
+                    .aspectRatio(contentMode: .fill)
+                    .frame(width: 16, height: 16)
+                    .foregroundStyle(Color("Gray#1"))
+            }
+            .buttonStyle(.plain)
+            .disabled(onDelete == nil)
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 6)
