@@ -102,12 +102,15 @@ struct DictionaryView: View {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 12) {
                         ForEach(recentTerms, id: \.self) { term in
-                            Button {
-                                searchText = term
-                            } label: {
-                                SearchTermButton(title: term)
-                            }
-                            .buttonStyle(.plain)
+                            SearchTermButton(
+                                title: term,
+                                onSelect: {
+                                    searchText = term
+                                },
+                                onDelete: {
+                                    removeRecentTerm(term)
+                                }
+                            )
                         }
                     }
                     .padding(.horizontal, 16)
@@ -142,6 +145,10 @@ struct DictionaryView: View {
 
         recentTerms.removeAll { $0 == trimmedSearchText }
         recentTerms.insert(trimmedSearchText, at: 0)
+    }
+
+    private func removeRecentTerm(_ term: String) {
+        recentTerms.removeAll { $0 == term }
     }
 }
 
