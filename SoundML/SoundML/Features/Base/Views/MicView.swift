@@ -10,31 +10,47 @@ import SwiftUI
 struct MicView: View {
     var body: some View {
         VStack(spacing: 0) {
-            // 상단 영역 (흰색 배경)
-            VStack(alignment: .leading) {
-                Text("상단 텍스트 영역")
-                    .font(.system(size: 24, weight: .bold)) // 직관적이고 깔끔한 타이포그래피 적용
-                    .foregroundColor(.black)
+            VStack(alignment: .leading, spacing: 12) {
+                Text("판교 사투리")
+                    .pretendard(.medium, size: 18)
+                    .foregroundStyle(Color("Gray#1"))
+                Text("애자일하고 린하게 진행")
+                    .pretendard(.medium, size: 24)
+                    .foregroundStyle(.black)
+                    .lineLimit(3)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer()
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .padding(.top, 82)
+            .padding(.horizontal, 24)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             
-            // 하단 영역 (검은색 원과 겹치는 영역)
-            VStack(alignment: .leading) {
-                Text("하단 텍스트 영역")
-                    .font(.system(size: 24, weight: .bold))
-                    .foregroundColor(.white)
+            VStack(alignment: .leading, spacing: 12) {
+                Text("일상어")
+                    .pretendard(.medium, size: 18)
+                    .foregroundColor(Color("Gray#1"))
+                Text("유연하고 빠릿빠릿하게 진행")
+                    .pretendard(.medium, size: 24)
+                    .foregroundStyle(.white)
+                    .lineLimit(3)
+                    .frame(minHeight: 24 * 1.4 * 3, alignment: .topLeading)
+                    .fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: 8) {
+                    TermButton(title: "애자일")
+                    TermButton(title: "린")
+                }
+                .padding(.top, 12)
+                Spacer()
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            // 하단 탭바 UI에 텍스트가 가려지지 않도록 패딩 추가
+            .padding(.top, 24)
+            .padding(.horizontal, 24)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .padding(.bottom, 120)
         }
-        // 부모 뷰(CustomTabBar)의 흰색/검은색 배경이 투과되어 보이도록 투명 처리
         .background(Color.clear)
         .ignoresSafeArea()
     }
 }
-
 #Preview {
     MicView()
-        .background(Color.gray) // 프리뷰 확인용 임시 배경
 }
