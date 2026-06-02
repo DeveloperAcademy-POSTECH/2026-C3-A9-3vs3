@@ -59,7 +59,7 @@ struct UserPreferences {
 
     /// 저장된 값이 없으면 앱 설치 후 첫 실행 상태로 보고 true를 반환합니다.
     var isFirstLaunch: Bool {
-        get {ㅋ
+        get {
             guard userDefaults.object(forKey: AppStorageKey.isFirstLaunch) != nil else {
                 return true
             }
