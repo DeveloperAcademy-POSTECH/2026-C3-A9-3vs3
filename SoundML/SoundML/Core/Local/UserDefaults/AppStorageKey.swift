@@ -18,11 +18,11 @@ enum AppStorageKey {
 
     /// 사용자가 온보딩을 완료했는지 판단하기 위한 값입니다.
     /// 온보딩 화면을 다시 보여줄지 여부에 사용합니다.
-    static let hasCompletedOnboarding = "hasCompletedOnboarding"
+    static let hasCompletedOnboarding = "is_onboarding_completed"
 
     // MARK: - User Settings
 
-    static let nickname = "nickname"
-    static let selectedDomain = "selectedDomain"
-    static let isNotificationEnabled = "isNotificationEnabled"
+    static let nickname = "user_nickname"
+    static let selectedDomain = "user_job"
+    static let isNotificationEnabled = "user_notification"
 }
