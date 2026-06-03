@@ -30,7 +30,9 @@ struct SettingView: View {
                 .ignoresSafeArea()
             VStack(alignment: .leading){
                 VStack(alignment: .leading, spacing: 24){
-                    BackBar()
+                    BackBar {
+                        dismiss()
+                    }
                     VStack(alignment: .leading, spacing: 36){
                         Text("설정")
                             .pretendard(.semibold, size: 24)
@@ -110,6 +112,7 @@ struct SettingView: View {
             selectedJob = storedJob
             isNotificationOn = storedNotification
         }
+        .navigationBarBackButtonHidden(true)
     }
 }
 
