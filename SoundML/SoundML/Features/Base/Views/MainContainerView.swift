@@ -5,22 +5,68 @@
 //  Created by 하진엽 on 6/1/26.
 //
 
-import SwiftUI // 하단 프리뷰에 반복 작동을 위해 데이터를 리셋하는 코드를 넣어두었습니다!
+import SwiftUI
 
 struct MainContainerView: View {
     @AppStorage("is_onboarding_completed") private var isOnboardingCompleted: Bool = false
+    @State private var selectedTab = 0
+    
     var body: some View {
         ZStack {
             Color.white.ignoresSafeArea()
             if isOnboardingCompleted {
-                HomeView()
-                    .transition(.opacity)
+                NavigationStack {
+                    ZStack(alignment: .bottom) {
+                        micBackground
+
+                        selectedContent
+                            .id(selectedTab)
+                            .transition(.opacity)
+
+                        CustomTabBar(selectedTab: $selectedTab)
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+                    .animation(.easeInOut(duration: 0.25), value: selectedTab)
+                }
+                .transition(.opacity)
             } else {
                 OnboardingView(isOnboardingCompleted: $isOnboardingCompleted)
                     .transition(.opacity)
             }
         }
         .animation(.easeInOut(duration: 0.5), value: isOnboardingCompleted)
+    }
+
+    private var micBackground: some View {
+        GeometryReader { geometry in
+            ZStack(alignment: .bottom) {
+                ZStack {
+                    Circle()
+                        .fill(Color.BG_2)
+                        .frame(width: 50, height: 50)
+                        .scaleEffect(selectedTab == 1 ? (geometry.size.height / 10) : 0.001)
+                        .position(x: geometry.size.width / 2, y: (geometry.size.height / 2) - 70)
+                }
+                .frame(height: geometry.size.height / 2)
+                .clipped()
+            }
+            .frame(width: geometry.size.width, height: geometry.size.height, alignment: .bottom)
+        }
+        .ignoresSafeArea()
+    }
+
+    @ViewBuilder
+    private var selectedContent: some View {
+        switch selectedTab {
+        case 0:
+            HomeView()
+        case 1:
+            MicView()
+        case 2:
+            DictionaryView()
+        default:
+            HomeView()
+        }
     }
 }
 

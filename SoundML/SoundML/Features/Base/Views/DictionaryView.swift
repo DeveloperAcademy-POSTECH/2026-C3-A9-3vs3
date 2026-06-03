@@ -71,10 +71,6 @@ struct DictionaryView: View {
             alphabetIndex
                 .padding(.trailing, 8)
                 .padding(.bottom, 142)
-
-            TabBar()
-                .padding(.bottom, 34)
-                .frame(maxWidth: .infinity, alignment: .center)
         }
         .navigationBarBackButtonHidden(true)
     }
