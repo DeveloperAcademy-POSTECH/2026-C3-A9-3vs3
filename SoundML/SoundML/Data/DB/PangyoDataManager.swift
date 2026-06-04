@@ -7,15 +7,21 @@
 
 import Foundation
 
-struct PangyoDataManager {
+final class PangyoDataManager {
     
-    /// 로컬 Bundle에서 PangyoWord.json 파일을 읽어와 [PangyoWord] 객체 배열로 디코딩합니다.
-    static func loadPangyoWords() -> [PangyoWord] {
+    static let shared = PangyoDataManager()
+    
+    private(set) var pangyoWords: [PangyoWord] = []
+    
+    private init() {}
+    
+    func initializePangyoWords() {
         guard let url = Bundle.main.url(forResource: "PangyoWord", withExtension: "json"),
               let data = try? Data(contentsOf: url),
-              let words = try? JSONDecoder().decode([PangyoWord].self, from: data) else {
-            return []
+              let decodedWords = try? JSONDecoder().decode([PangyoWord].self, from: data) else {
+            return
         }
-        return words
+        
+        self.pangyoWords = decodedWords
     }
 }

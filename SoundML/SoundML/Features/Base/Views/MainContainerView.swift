@@ -63,7 +63,7 @@ struct MainContainerView: View {
         case 1:
             MicView()
         case 2:
-            DictionaryView()
+            EmptyView()
         default:
             HomeView()
         }

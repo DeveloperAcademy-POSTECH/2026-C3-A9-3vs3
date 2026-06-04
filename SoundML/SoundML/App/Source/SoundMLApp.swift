@@ -10,9 +10,14 @@ import SwiftData
 
 @main
 struct SoundMLApp: App {
+    
+    init() {
+        PangyoDataManager.shared.initializePangyoWords()
+    }
+    
     var body: some Scene {
         WindowGroup {
-            DictionaryView()
+            MainContainerView()
         }
         .modelContainer(for: SearchHistoryEntity.self)
     }
