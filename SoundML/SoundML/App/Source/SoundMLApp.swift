@@ -17,7 +17,7 @@ struct SoundMLApp: App {
     
     var body: some Scene {
         WindowGroup {
-            DictionaryView()
+            MainContainerView()
         }
         .modelContainer(for: SearchHistoryEntity.self)
     }
