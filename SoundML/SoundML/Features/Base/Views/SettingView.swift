@@ -89,6 +89,11 @@ struct SettingView: View {
                             Toggle(isOn: $isNotificationOn)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
+                        .onChange(of: isNotificationOn) { _, newValue in
+                            Task {
+                                await updateNotificationSchedule(isEnabled: newValue)
+                            }
+                        }
                     }
                     .padding(.horizontal, 16)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -113,6 +118,18 @@ struct SettingView: View {
             isNotificationOn = storedNotification
         }
         .navigationBarBackButtonHidden(true)
+    }
+
+    @MainActor
+    private func updateNotificationSchedule(isEnabled: Bool) async {
+        if isEnabled {
+            let didSchedule = await LocalNotificationCenter.shared.scheduleDailyLearningNotification()
+            storedNotification = didSchedule
+            isNotificationOn = didSchedule
+        } else {
+            LocalNotificationCenter.shared.cancelDailyLearningNotification()
+            storedNotification = false
+        }
     }
 }
 
