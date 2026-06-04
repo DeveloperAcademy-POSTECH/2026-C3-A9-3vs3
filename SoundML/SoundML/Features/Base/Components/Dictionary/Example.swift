@@ -9,13 +9,16 @@ import SwiftUI
 
 struct Example: View {
     let example: String
+
     var body: some View {
         Text(example)
             .pretendard(.medium, size: 16)
             .foregroundStyle(Color("Gray#2"))
+            .lineSpacing(4)
+            .fixedSize(horizontal: false, vertical: true)
             .padding(.all, 16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background{
+            .background {
                 RoundedRectangle(cornerRadius: 16)
                     .foregroundStyle(Color("BG#1"))
             }

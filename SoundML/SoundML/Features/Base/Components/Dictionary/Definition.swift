@@ -10,16 +10,20 @@ import SwiftUI
 struct Definition: View {
     let index: Int
     let definition: String
+
     var body: some View {
-        HStack(alignment: .center, spacing: 8){
+        HStack(alignment: .top, spacing: 8) {
             Text("\(index)")
                 .pretendard(.medium, size: 18)
-                .frame(height: 25)
                 .foregroundStyle(Color("Gray#1"))
+                .frame(width: 16, alignment: .leading)
+                .padding(.top, 1)
+
             Text(definition)
                 .pretendard(.medium, size: 18)
-                .frame(height: 25)
-                .foregroundStyle(Color(.black))
+                .foregroundStyle(.black)
+                .lineSpacing(4)
+                .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
         .frame(maxWidth: .infinity, alignment: .leading)

@@ -12,7 +12,7 @@ import SwiftData
 struct SoundMLApp: App {
     var body: some Scene {
         WindowGroup {
-            MainContainerView()
+            DictionaryView()
         }
         .modelContainer(for: SearchHistoryEntity.self)
     }
