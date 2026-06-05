@@ -8,17 +8,24 @@
 import SwiftUI
 
 struct BackBar: View {
+    @Environment(\.dismiss) private var dismiss
+    
     var body: some View {
-        Image("ArrowLeft")
-            .renderingMode(.template)
-            .resizable()
-            .aspectRatio(contentMode: .fill)
-            .frame(width: 24, height: 24)
-            .foregroundStyle(.black)
-            .padding(.horizontal, 24)
-            .padding(.top, 70)
-            .frame(height: 116)
-            .frame(maxWidth: .infinity, alignment: .leading)
+        Button(action: {
+            dismiss()
+        }) {
+            Image("ArrowLeft")
+                .renderingMode(.template)
+                .resizable()
+                .aspectRatio(contentMode: .fill)
+                .frame(width: 24, height: 24)
+                .foregroundStyle(.black)
+                .padding(.horizontal, 24)
+        }
+        .buttonStyle(.plain)
+        .padding(.top, 70)
+        .frame(height: 116)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 

@@ -34,7 +34,7 @@ struct HomeBar: View {
                 RoundedRectangle(cornerRadius: 16)
                     .strokeBorder(Color("Stroke"), lineWidth: 1)
             }
-            NavigationLink(destination: SettingView()) {
+            NavigationLink(destination: SettingView().navigationBarBackButtonHidden(true)) {
                 Image("Settings")
                     .renderingMode(.template)
                     .resizable()

@@ -21,7 +21,7 @@ struct SearchField: View {
             TextField(
                 "",
                 text: $text,
-                prompt: Text("'애자일'이 뭐죠?'")
+                prompt: Text("검색어를 입력해주세요")
                     .font(.custom("Pretendard-Medium", size: 16))
                     .foregroundStyle(Color("Gray#1"))
             )
