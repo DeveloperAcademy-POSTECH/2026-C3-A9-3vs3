@@ -1,5 +1,5 @@
 //
-//  PangyoWord.swift
+//  PangyoWordDTO.swift
 //  SoundML
 //
 //  Created by 한민주 on 5/29/26.
@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct PangyoWord: Decodable, Identifiable, Hashable {
+struct PangyoWordDTO: Decodable, Identifiable, Hashable {
     let id: Int
     let word: String
     let englishWord: String

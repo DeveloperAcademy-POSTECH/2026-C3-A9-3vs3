@@ -10,6 +10,7 @@ import SwiftUI
 struct MainContainerView: View {
     @AppStorage("is_onboarding_completed") private var isOnboardingCompleted: Bool = false
     @State private var selectedTab = 0
+    @StateObject private var speechViewModel = SpeechViewModel()
     
     var body: some View {
         ZStack {
@@ -23,7 +24,16 @@ struct MainContainerView: View {
                             .id(selectedTab)
                             .transition(.opacity)
 
-                        CustomTabBar(selectedTab: $selectedTab)
+                        CustomTabBar(
+                            selectedTab: $selectedTab,
+                            isRecording: speechViewModel.isRecording,
+                            toggleRecognition: {
+                                speechViewModel.toggleRecognition()
+                            },
+                            stopRecognition: {
+                                speechViewModel.stopRecognition()
+                            }
+                        )
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
                     .animation(.easeInOut(duration: 0.25), value: selectedTab)
@@ -61,7 +71,7 @@ struct MainContainerView: View {
         case 0:
             HomeView()
         case 1:
-            MicView()
+            MicView(viewModel: speechViewModel)
         case 2:
             EmptyView()
         default:
