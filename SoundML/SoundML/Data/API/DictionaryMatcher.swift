@@ -8,17 +8,24 @@
 import Foundation
 
 struct DictionaryMatcher: DictionaryMatching {
-    private let words: [PangyoWordDTO]
+    private let dataManager: PangyoDataManager?
+    private let injectedWords: [PangyoWordDTO]?
 
-    init(words: [PangyoWordDTO] = PangyoDataManager.loadPangyoWords()) {
-        self.words = words
+    init(dataManager: PangyoDataManager = .shared) {
+        self.dataManager = dataManager
+        self.injectedWords = nil
+    }
+
+    init(words: [PangyoWordDTO]) {
+        self.dataManager = nil
+        self.injectedWords = words
     }
 
     func match(in text: String, excluding preservedSpans: [TextSpan]) -> [DictionaryTermMatch] {
         var candidates: [DictionaryTermMatch] = []
 
-        for word in words {
-            for alias in word.aliases where !alias.isEmpty {
+        for word in dictionaryWords {
+            for alias in matchableTerms(for: word) {
                 let pattern = whitespaceTolerantPattern(for: alias)
                 var searchStart = text.startIndex
 
@@ -35,6 +42,25 @@ struct DictionaryMatcher: DictionaryMatching {
         }
 
         return selectNonOverlappingMatches(from: candidates)
+    }
+
+    private var dictionaryWords: [PangyoWordDTO] {
+        injectedWords ?? dataManager?.pangyoWords ?? []
+    }
+
+    private func matchableTerms(for word: PangyoWordDTO) -> [String] {
+        var seenTerms = Set<String>()
+
+        return ([word.word, word.englishWord] + word.aliases).filter { term in
+            let normalizedTerm = term.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !normalizedTerm.isEmpty,
+                  !seenTerms.contains(normalizedTerm.lowercased()) else {
+                return false
+            }
+
+            seenTerms.insert(normalizedTerm.lowercased())
+            return true
+        }
     }
 
     private func selectNonOverlappingMatches(from candidates: [DictionaryTermMatch]) -> [DictionaryTermMatch] {
