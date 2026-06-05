@@ -2,7 +2,9 @@ import SwiftUI
 
 struct CustomTabBar: View {
     @Binding var selectedTab: Int
-    @State private var isRecording = false
+    let isRecording: Bool
+    let toggleRecognition: () -> Void
+    let stopRecognition: () -> Void
     @State private var pulseAnim = false
     @Namespace private var animationNamespace
     
@@ -20,10 +22,12 @@ struct CustomTabBar: View {
                         Button(action: {
                             withAnimation(.easeInOut(duration: 0.12)) {
                                 if index == 1 && selectedTab == 1 {
-                                    isRecording.toggle()
+                                    toggleRecognition()
                                 } else {
+                                    if selectedTab == 1 && isRecording {
+                                        stopRecognition()
+                                    }
                                     selectedTab = index
-                                    isRecording = false
                                 }
                             }
                         }) {
@@ -101,5 +105,10 @@ struct CustomTabBar: View {
 }
 
 #Preview {
-    CustomTabBar(selectedTab: .constant(0))
+    CustomTabBar(
+        selectedTab: .constant(0),
+        isRecording: false,
+        toggleRecognition: {},
+        stopRecognition: {}
+    )
 }
