@@ -16,6 +16,7 @@ struct TranscriptDisplaySegment: Identifiable {
 
 @MainActor
 final class SpeechViewModel: ObservableObject {
+    @Published private(set) var rawTranscript = ""
     @Published private(set) var transcript = ""
     @Published private(set) var transcriptSegments: [TranscriptDisplaySegment] = []
     @Published private(set) var isRecording = false
@@ -65,6 +66,7 @@ final class SpeechViewModel: ObservableObject {
 
     func runConsoleNormalizationTest() {
         let sampleTranscript = "  오늘 할 일은   아삽으로 처리하고, Slack 에 공유해 주세요. 에이셉은 Jira랑 겹치면 안 됩니다  "
+        rawTranscript = sampleTranscript
         let normalizationResult = transcriptNormalizer.normalizeWithAnnotations(sampleTranscript)
         applyNormalizationResult(normalizationResult)
     }
@@ -75,6 +77,7 @@ final class SpeechViewModel: ObservableObject {
                 guard let self else { return }
 
                 let normalizationResult = self.transcriptNormalizer.normalizeWithAnnotations(transcript)
+                self.rawTranscript = transcript
                 self.applyNormalizationResult(normalizationResult)
             }
         }
