@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import SwiftData
 
 struct PangyoTerm: Identifiable, Hashable {
     let id = UUID()
@@ -15,7 +16,9 @@ struct PangyoTerm: Identifiable, Hashable {
 }
 
 struct DictionaryView: View {
-    @State private var recentTerms = ["씨레벨", "아삽", "얼라인", "듀데잇", "애자일"]
+    @Environment(\.modelContext) private var modelContext
+    @Query(sort: \SearchHistoryEntity.searchedAt, order: .reverse) private var searchHistories: [SearchHistoryEntity]
+
     @State private var serchTerm: String = ""
     @State private var selectedTermData: PangyoTerm? = nil
     
@@ -49,7 +52,7 @@ struct DictionaryView: View {
                     VStack(alignment: .leading, spacing: 24) {
                         SearchField(text: $serchTerm)
                         
-                        if !recentTerms.isEmpty && serchTerm.isEmpty {
+                        if !searchHistories.isEmpty && serchTerm.isEmpty {
                             VStack(alignment: .leading, spacing: 12) {
                                 HStack(alignment: .center) {
                                     Text("최근 검색어")
@@ -59,7 +62,7 @@ struct DictionaryView: View {
                                     Spacer()
                                     Button(action: {
                                         withAnimation(.easeInOut(duration: 0.25)) {
-                                            recentTerms.removeAll()
+                                            deleteAllSearchHistories()
                                         }
                                     }) {
                                         Text("전체 삭제")
@@ -74,17 +77,12 @@ struct DictionaryView: View {
                                 
                                 ScrollView(.horizontal, showsIndicators: false) {
                                     HStack(spacing: 8) {
-                                        ForEach(recentTerms, id: \.self) { term in
+                                        ForEach(searchHistories, id: \.historyID) { history in
                                             SearchTermButton(
-                                                title: term,
-                                                onSelect: {
-                                                    if let matchedData = pangyoDatabase.first(where: { $0.term == term }) {
-                                                        selectedTermData = matchedData
-                                                    }
-                                                },
+                                                title: history.displayTerm,
                                                 onDelete: {
                                                     withAnimation(.easeInOut(duration: 0.25)) {
-                                                        recentTerms.removeAll { $0 == term }
+                                                        deleteSearchHistory(history)
                                                     }
                                                 }
                                             )
@@ -105,6 +103,11 @@ struct DictionaryView: View {
                                 NavigationLink(destination: DefinitionView(data: data)) {
                                     SearchResults(term: data.term, engTerm: data.engTerm, definition: data.definition)
                                 }
+                                .simultaneousGesture(
+                                    TapGesture().onEnded {
+                                        saveSearchHistory(for: data)
+                                    }
+                                )
                                 .buttonStyle(.plain)
                             }
                         }
@@ -126,6 +129,11 @@ struct DictionaryView: View {
                                     NavigationLink(destination: destinationView(for: data)) {
                                         SearchResults(term: data.term, engTerm: data.engTerm, definition: data.definition)
                                     }
+                                    .simultaneousGesture(
+                                        TapGesture().onEnded {
+                                            saveSearchHistory(for: data)
+                                        }
+                                    )
                                     .buttonStyle(.plain)
                                 }
                             }
@@ -160,10 +168,30 @@ struct DictionaryView: View {
     private func destinationView(for data: PangyoTerm) -> some View {
         DefinitionView(data: data)
     }
+
+    private func saveSearchHistory(for data: PangyoTerm) {
+        let query = serchTerm.trimmingCharacters(in: .whitespacesAndNewlines)
+
+        try? SearchHistoryStore.save(
+            query: query.isEmpty ? data.term : query,
+            matchedTermID: data.term,
+            displayTerm: data.term,
+            in: modelContext
+        )
+    }
+
+    private func deleteSearchHistory(_ history: SearchHistoryEntity) {
+        try? SearchHistoryStore.delete(history, in: modelContext)
+    }
+
+    private func deleteAllSearchHistories() {
+        try? SearchHistoryStore.deleteAll(histories: searchHistories, in: modelContext)
+    }
 }
 
 #Preview {
     NavigationStack {
         DictionaryView()
     }
+    .modelContainer(for: SearchHistoryEntity.self, inMemory: true)
 }
