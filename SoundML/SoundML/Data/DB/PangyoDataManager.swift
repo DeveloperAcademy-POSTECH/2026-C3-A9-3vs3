@@ -11,14 +11,14 @@ final class PangyoDataManager {
     
     static let shared = PangyoDataManager()
     
-    private(set) var pangyoWords: [PangyoWord] = []
+    private(set) var pangyoWords: [PangyoWordDTO] = []
     
     private init() {}
     
     func initializePangyoWords() {
         guard let url = Bundle.main.url(forResource: "PangyoWord", withExtension: "json"),
               let data = try? Data(contentsOf: url),
-              let decodedWords = try? JSONDecoder().decode([PangyoWord].self, from: data) else {
+              let decodedWords = try? JSONDecoder().decode([PangyoWordDTO].self, from: data) else {
             return
         }
         
