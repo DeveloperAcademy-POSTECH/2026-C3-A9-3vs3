@@ -17,7 +17,7 @@ struct TestView: View {
         var body: some View {
             VStack(spacing: 24) {
                 NicknameField(text: $nickname)
-                SearchField(text: $serchTerm)
+               
                 
                 TTSButton()
                 Toggle(isOn: $isNotificationOn)

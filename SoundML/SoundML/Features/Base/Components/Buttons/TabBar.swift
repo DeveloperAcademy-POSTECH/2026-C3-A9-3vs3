@@ -8,43 +8,109 @@
 import SwiftUI
 
 struct TabBar: View {
+    @Binding var selectedTab: Int
+    let namespace: Namespace.ID
+    @Namespace private var activeCircleNamespace
+    @State private var isRecording = false
+    @State private var isPulsing = false
+
     var body: some View {
-        ZStack(alignment: .leading){
-            Circle()
-                .foregroundStyle(.white)
-                .frame(width: 48, height: 48)
-            HStack(alignment: .center, spacing: 12){
-                Image("Home")
-                    .renderingMode(.template)
-                    .resizable()
-                    .aspectRatio(contentMode: .fill)
-                    .frame(width: 24, height: 24)
-                    .foregroundStyle(.black)
-                    .padding(.all, 12)
-                Image("Mic")
-                    .renderingMode(.template)
-                    .resizable()
-                    .aspectRatio(contentMode: .fill)
-                    .frame(width: 24, height: 24)
-                    .foregroundStyle(.white)
-                    .padding(.all, 12)
-                Image("Book")
-                    .renderingMode(.template)
-                    .resizable()
-                    .aspectRatio(contentMode: .fill)
-                    .frame(width: 24, height: 24)
-                    .foregroundStyle(.white)
-                    .padding(.all, 12)
+        ZStack {
+            HStack(alignment: .center, spacing: selectedTab == 1 ? 24 : 12) {
+                
+                Button(action: {
+                    withAnimation(.easeInOut(duration: 0.25)) { selectedTab = 0 }
+                }) {
+                    Image("Home")
+                        .renderingMode(.template)
+                        .resizable()
+                        .aspectRatio(contentMode: .fit)
+                        .frame(width: 24, height: 24)
+                        .foregroundStyle(selectedTab == 0 ? .black : .white)
+                        .padding(.all, selectedTab == 1 ? 24 : 12)
+                        .background {
+                            if selectedTab == 0 {
+                                Circle().fill(.white)
+                                    .matchedGeometryEffect(id: "activeCircle", in: activeCircleNamespace)
+                            }
+                        }
+                }
+                .buttonStyle(.plain)
+
+                Button(action: {
+                    if selectedTab == 1 {
+                        withAnimation(.easeInOut(duration: 0.25)) {
+                            isRecording.toggle()
+                        }
+                        if isRecording {
+                            withAnimation(.easeInOut(duration: 0.55).repeatForever(autoreverses: true)) {
+                                isPulsing = true
+                            }
+                        } else {
+                            withAnimation(.easeInOut(duration: 0.25)) {
+                                isPulsing = false
+                            }
+                        }
+                    } else {
+                        withAnimation(.easeInOut(duration: 0.25)) {
+                            selectedTab = 1
+                            isRecording = false
+                            isPulsing = false
+                        }
+                    }
+                }) {
+                    ZStack {
+                        if selectedTab == 1 && isRecording {
+                            Circle()
+                                .fill(.white)
+                                .frame(width: 96, height: 96)
+                                .scaleEffect(isPulsing ? 1.25 : 1.0)
+                        }
+                        if selectedTab == 1 {
+                            Circle()
+                                .fill(isRecording ? Color("BG#2") : .white)
+                                .frame(width: 76, height: 76)
+                                .matchedGeometryEffect(id: "activeCircle", in: activeCircleNamespace)
+                        }
+                        Image(selectedTab == 1 && isRecording ? "SoundIcon" : "Mic")
+                            .renderingMode(.template)
+                            .resizable()
+                            .aspectRatio(contentMode: .fit)
+                            .frame(width: selectedTab == 1 ? 36 : 24, height: selectedTab == 1 ? 36 : 24)
+                            .foregroundStyle(selectedTab == 1 ? (isRecording ? .white : .black) : .white)
+                    }
+                    .frame(width: selectedTab == 1 ? 76 : 24, height: selectedTab == 1 ? 76 : 24)
+                    .padding(.all, selectedTab == 1 ? 0 : 12)
+                }
+                .buttonStyle(.plain)
+                
+                Button(action: {
+                    withAnimation(.easeInOut(duration: 0.25)) { selectedTab = 2 }
+                }) {
+                    Image("Book")
+                        .renderingMode(.template)
+                        .resizable()
+                        .aspectRatio(contentMode: .fit)
+                        .frame(width: 24, height: 24)
+                        .foregroundStyle(selectedTab == 2 ? .black : .white)
+                        .padding(.all, selectedTab == 1 ? 24 : 12)
+                        .background {
+                            if selectedTab == 2 {
+                                Circle().fill(.white)
+                                    .matchedGeometryEffect(id: "activeCircle", in: activeCircleNamespace)
+                            }
+                        }
+                }
+                .buttonStyle(.plain)
             }
         }
         .padding(.all, 12)
-        .background{
-            RoundedRectangle(cornerRadius: 100)
-                .foregroundStyle(Color("BG#2"))
+        .background {
+            if selectedTab != 1 {
+                RoundedRectangle(cornerRadius: 100)
+                    .foregroundStyle(Color("BG#2"))
+                    .matchedGeometryEffect(id: "tabBarBackground", in: namespace)
+            }
         }
     }
-}
-
-#Preview {
-    TabBar()
 }

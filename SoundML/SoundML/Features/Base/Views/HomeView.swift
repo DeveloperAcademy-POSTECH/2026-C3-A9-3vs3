@@ -10,7 +10,7 @@ import SwiftUI
 struct HomeView: View {
     @AppStorage("user_nickname") private var storedNickname: String = "바우와우"
     var body: some View {
-        ZStack(alignment: .bottom) {
+        ZStack(alignment: .top) {
             Color.white
                 .ignoresSafeArea()
             VStack(alignment: .center, spacing: 16) {
@@ -46,13 +46,14 @@ struct HomeView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                Spacer(minLength: 120)
+                Spacer()
+                    .frame(height: 106)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
             .ignoresSafeArea()
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-        .navigationBarBackButtonHidden(true)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .ignoresSafeArea()
     }
 }
 
