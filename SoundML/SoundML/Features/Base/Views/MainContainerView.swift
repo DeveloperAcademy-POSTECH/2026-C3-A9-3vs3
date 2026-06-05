@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct MainContainerView: View {
-    @AppStorage("is_onboarding_completed") private var isOnboardingCompleted: Bool = false
+    @AppStorage(AppStorageKey.hasCompletedOnboarding) private var isOnboardingCompleted: Bool = false
     @State private var selectedTab = 0
     @Namespace private var containerNamespace
 
@@ -53,8 +53,8 @@ struct MainContainerView: View {
 #Preview {
     MainContainerView()
         .onAppear {
-            UserDefaults.standard.removeObject(forKey: "is_onboarding_completed")
-            UserDefaults.standard.removeObject(forKey: "user_nickname")
-            UserDefaults.standard.removeObject(forKey: "user_job")
+            UserDefaults.standard.removeObject(forKey: AppStorageKey.hasCompletedOnboarding)
+            UserDefaults.standard.removeObject(forKey: AppStorageKey.nickname)
+            UserDefaults.standard.removeObject(forKey: AppStorageKey.selectedDomain)
         }
 }

@@ -9,8 +9,8 @@ import SwiftUI
 
 struct OnboardingView: View {
     @Binding var isOnboardingCompleted: Bool
-    @AppStorage("user_nickname") private var nickname: String = ""
-    @AppStorage("user_job") private var selectedJob: String = "없음"
+    @AppStorage(AppStorageKey.nickname) private var nickname: String = ""
+    @AppStorage(AppStorageKey.selectedDomain) private var selectedJob: String = "없음"
     let buttonTitles = ["없음", "기획 및 비즈니스", "디자인", "개발", "마케팅 및 그로스", "관리 및 서포트", "기타"]
     var isFormValid: Bool {
             let isNicknameEntered = !nickname.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
