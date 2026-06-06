@@ -27,7 +27,7 @@ final class SpeechViewModel: ObservableObject {
 
     init(
         speechRecognitionService: SpeechRecognitionService,
-        transcriptNormalizer: TranscriptNormalizing = TranscriptNormalizer()
+        transcriptNormalizer: TranscriptNormalizing
     ) {
         self.speechRecognitionService = speechRecognitionService
         self.transcriptNormalizer = transcriptNormalizer
@@ -35,7 +35,10 @@ final class SpeechViewModel: ObservableObject {
     }
     
     convenience init() {
-        self.init(speechRecognitionService: SpeechRecognitionService())
+        self.init(
+            speechRecognitionService: SpeechRecognitionService(),
+            transcriptNormalizer: TranscriptNormalizer()
+        )
     }
     
 //MARK: - STT
@@ -52,8 +55,14 @@ final class SpeechViewModel: ObservableObject {
     }
 
     func stopRecognition() {
+        #if DEBUG
+        print("[SpeechViewModel] stopRecognition() called. wasRecording=\(isRecording)")
+        #endif
         speechRecognitionService.stopRecognition()
         isRecording = speechRecognitionService.isRecording
+        #if DEBUG
+        print("[SpeechViewModel] stopRecognition() completed. isRecording=\(isRecording)")
+        #endif
     }
 
     func toggleRecognition() {
@@ -62,13 +71,6 @@ final class SpeechViewModel: ObservableObject {
         } else {
             startRecognition()
         }
-    }
-
-    func runConsoleNormalizationTest() {
-        let sampleTranscript = "  오늘 할 일은   아삽으로 처리하고, Slack 에 공유해 주세요. 에이셉은 Jira랑 겹치면 안 됩니다  "
-        rawTranscript = sampleTranscript
-        let normalizationResult = transcriptNormalizer.normalizeWithAnnotations(sampleTranscript)
-        applyNormalizationResult(normalizationResult)
     }
 
     private func bindSpeechRecognitionService() {

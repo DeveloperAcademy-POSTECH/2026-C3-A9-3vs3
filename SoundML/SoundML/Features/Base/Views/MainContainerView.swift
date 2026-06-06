@@ -11,6 +11,7 @@ struct MainContainerView: View {
     @AppStorage(AppStorageKey.hasCompletedOnboarding) private var isOnboardingCompleted: Bool = false
     @State private var selectedTab = 0
     @Namespace private var containerNamespace
+    @StateObject private var speechViewModel = SpeechViewModel()
 
     var body: some View {
         ZStack {
@@ -24,14 +25,24 @@ struct MainContainerView: View {
                             if selectedTab == 0 {
                                 HomeView()
                             } else if selectedTab == 1 {
-                                SpeechView(namespace: containerNamespace)
+                                SpeechView(namespace: containerNamespace, viewModel: speechViewModel)
                             } else if selectedTab == 2 {
                                 DictionaryView()
                             }
                         }
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
 
-                        TabBar(selectedTab: $selectedTab, namespace: containerNamespace)
+                        TabBar(
+                            selectedTab: $selectedTab,
+                            namespace: containerNamespace,
+                            isRecording: speechViewModel.isRecording,
+                            toggleRecognition: {
+                                speechViewModel.toggleRecognition()
+                            },
+                            stopRecognition: {
+                                speechViewModel.stopRecognition()
+                            }
+                        )
                             .padding(.bottom, 34)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)

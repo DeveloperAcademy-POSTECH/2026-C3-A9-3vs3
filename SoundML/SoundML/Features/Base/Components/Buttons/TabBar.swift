@@ -10,8 +10,10 @@ import SwiftUI
 struct TabBar: View {
     @Binding var selectedTab: Int
     let namespace: Namespace.ID
+    let isRecording: Bool
+    let toggleRecognition: () -> Void
+    let stopRecognition: () -> Void
     @Namespace private var activeCircleNamespace
-    @State private var isRecording = false
     @State private var isPulsing = false
 
     var body: some View {
@@ -19,7 +21,15 @@ struct TabBar: View {
             HStack(alignment: .center, spacing: selectedTab == 1 ? 24 : 12) {
                 
                 Button(action: {
-                    withAnimation(.easeInOut(duration: 0.25)) { selectedTab = 0 }
+                    withAnimation(.easeInOut(duration: 0.25)) {
+                        if selectedTab == 1 && isRecording {
+                            #if DEBUG
+                            print("[TabBar] Recording stopped because user moved from Speech tab to Home tab.")
+                            #endif
+                            stopRecognition()
+                        }
+                        selectedTab = 0
+                    }
                 }) {
                     Image("Home")
                         .renderingMode(.template)
@@ -36,13 +46,13 @@ struct TabBar: View {
                         }
                 }
                 .buttonStyle(.plain)
-
+                
                 Button(action: {
                     if selectedTab == 1 {
                         withAnimation(.easeInOut(duration: 0.25)) {
-                            isRecording.toggle()
+                            toggleRecognition()
                         }
-                        if isRecording {
+                        if !isRecording {
                             withAnimation(.easeInOut(duration: 0.55).repeatForever(autoreverses: true)) {
                                 isPulsing = true
                             }
@@ -54,7 +64,6 @@ struct TabBar: View {
                     } else {
                         withAnimation(.easeInOut(duration: 0.25)) {
                             selectedTab = 1
-                            isRecording = false
                             isPulsing = false
                         }
                     }
@@ -85,7 +94,15 @@ struct TabBar: View {
                 .buttonStyle(.plain)
                 
                 Button(action: {
-                    withAnimation(.easeInOut(duration: 0.25)) { selectedTab = 2 }
+                    withAnimation(.easeInOut(duration: 0.25)) {
+                        if selectedTab == 1 && isRecording {
+                            #if DEBUG
+                            print("[TabBar] Recording stopped because user moved from Speech tab to Dictionary tab.")
+                            #endif
+                            stopRecognition()
+                        }
+                        selectedTab = 2
+                    }
                 }) {
                     Image("Book")
                         .renderingMode(.template)
