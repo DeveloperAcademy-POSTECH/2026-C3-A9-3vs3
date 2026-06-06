@@ -24,8 +24,8 @@ struct LocalNotificationCenter {
             content.sound = .default
 
             var dateComponents = DateComponents()
-            dateComponents.hour = 13
-            dateComponents.minute = 38
+            dateComponents.hour = 15
+            dateComponents.minute = 00
 
             let trigger = UNCalendarNotificationTrigger(dateMatching: dateComponents, repeats: true)
             let request = UNNotificationRequest(
