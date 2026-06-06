@@ -14,6 +14,6 @@ struct DictionaryTermMatch {
     var particle: KoreanParticle?
 
     var replacementText: String {
-        word.englishWord
+        word.replacementWord
     }
 }

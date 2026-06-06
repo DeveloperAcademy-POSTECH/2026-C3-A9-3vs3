@@ -11,6 +11,7 @@ struct PangyoWordDTO: Decodable, Identifiable, Hashable {
     let id: Int
     let word: String
     let englishWord: String
+    let replacementWord: String
     let initialConsonant: String
     let meanings: [String]
     let aliases: [String]
