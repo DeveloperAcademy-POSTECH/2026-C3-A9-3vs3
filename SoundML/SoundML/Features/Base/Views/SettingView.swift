@@ -30,9 +30,7 @@ struct SettingView: View {
                 .ignoresSafeArea()
             VStack(alignment: .leading){
                 VStack(alignment: .leading, spacing: 24){
-                    BackBar {
-                        dismiss()
-                    }
+                    BackBar()
                     VStack(alignment: .leading, spacing: 36){
                         Text("설정")
                             .pretendard(.semibold, size: 24)
@@ -89,11 +87,6 @@ struct SettingView: View {
                             Toggle(isOn: $isNotificationOn)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .onChange(of: isNotificationOn) { _, newValue in
-                            Task {
-                                await updateNotificationSchedule(isEnabled: newValue)
-                            }
-                        }
                     }
                     .padding(.horizontal, 16)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -101,10 +94,12 @@ struct SettingView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 Spacer()
                 StepButton(title: "저장하기", isEnabled: isFormValid) {
-                    storedNickname = nickname
-                    storedJob = selectedJob
-                    storedNotification = isNotificationOn
-                    dismiss()
+                    Task {
+                        await updateNotificationSchedule(isEnabled: isNotificationOn)
+                        storedNickname = nickname
+                        storedJob = selectedJob
+                        dismiss()
+                    }
                 }
                     .padding(.horizontal, 16)
                     .padding(.bottom, 34)

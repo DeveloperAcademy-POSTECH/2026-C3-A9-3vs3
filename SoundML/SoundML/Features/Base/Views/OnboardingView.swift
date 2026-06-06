@@ -78,7 +78,10 @@ struct OnboardingView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 Spacer()
                 StepButton(title: "시작하기", isEnabled: isFormValid) {
-                    isOnboardingCompleted = true
+                    Task {
+                        _ = await LocalNotificationCenter.shared.scheduleDailyLearningNotification()
+                        isOnboardingCompleted = true
+                    }
                 }
                     .padding(.horizontal, 16)
                     .padding(.bottom, 34)
