@@ -23,10 +23,7 @@ struct HomeView: View {
                         }
                         .padding(.leading, 8)
                         .frame(maxWidth: .infinity, alignment: .leading) // 문장 길이 제한 있을 것 같음..
-                        Image("Character")
-                            .resizable()
-                            .aspectRatio(contentMode: .fill)
-                            .frame(width: 140, height: 140)
+                        RasterLottieView(resourceName: "asap")
                     }
                     .padding(.horizontal, 16)
                     .frame(maxWidth: .infinity, alignment: .leading)
