@@ -15,6 +15,7 @@ struct SettingView: View {
     @State private var nickname: String = ""
     @State private var selectedJob: String = ""
     @State private var isNotificationOn = true
+    @FocusState private var isNicknameFocused: Bool
     let buttonTitles = ["없음", "기획 및 비즈니스", "디자인", "개발", "마케팅 및 그로스", "관리 및 서포트", "기타"]
     var isFormValid: Bool {
         let isNicknameNotEmpty = !nickname.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
@@ -28,6 +29,9 @@ struct SettingView: View {
         ZStack(alignment: .top){
             Color.white
                 .ignoresSafeArea()
+                .onTapGesture {
+                    isNicknameFocused = false
+                }
             VStack(alignment: .leading){
                 VStack(alignment: .leading, spacing: 24){
                     BackBar()
@@ -44,6 +48,10 @@ struct SettingView: View {
                                 .foregroundStyle(.black)
                                 .padding(.horizontal, 8)
                             NicknameField(text: $nickname)
+                                .focused($isNicknameFocused)
+                                .onSubmit {
+                                    isNicknameFocused = false
+                                }
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                         VStack(alignment: .leading, spacing: 24){

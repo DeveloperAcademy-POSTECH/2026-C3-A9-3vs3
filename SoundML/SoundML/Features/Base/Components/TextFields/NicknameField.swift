@@ -18,6 +18,7 @@ struct NicknameField: View {
                 .font(.custom("Pretendard-Medium", size: 16))
                 .foregroundStyle(Color("Gray#1"))
         )
+        .submitLabel(.done)
         .foregroundStyle(.black)
         .pretendard(.medium, size: 16)
         .frame(maxWidth: .infinity, alignment: .leading)

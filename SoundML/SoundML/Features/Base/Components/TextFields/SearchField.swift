@@ -25,6 +25,7 @@ struct SearchField: View {
                     .font(.custom("Pretendard-Medium", size: 16))
                     .foregroundStyle(Color("Gray#1"))
             )
+            .submitLabel(.search)
             .foregroundStyle(.black)
             .pretendard(.medium, size: 16)
             .frame(maxWidth: .infinity, alignment: .leading)
