@@ -96,14 +96,19 @@ final class SpeechRecognitionService {
 
         let context = AnalysisContext()
         context.contextualStrings[.general] = Array(contextualStrings.prefix(100))
-        
-        print(context.contextualStrings)
+
+        #if DEBUG
+        print("[SpeechRecognitionService] contextualStrings count: \(context.contextualStrings[.general]?.count ?? 0)")
+        #endif
 
         let analyzer = SpeechAnalyzer(modules: modules)
         try await analyzer.setContext(context)
         try await analyzer.prepareToAnalyze(in: analysisFormat)
 
-        let (inputSequence, inputBuilder) = AsyncStream.makeStream(of: AnalyzerInput.self)
+        let (inputSequence, inputBuilder) = AsyncStream.makeStream(
+            of: AnalyzerInput.self,
+            bufferingPolicy: .bufferingNewest(3)
+        )
         let audioConverter = Self.makeAudioConverter(from: inputFormat, to: analysisFormat)
 
         self.analyzer = analyzer
@@ -135,7 +140,7 @@ final class SpeechRecognitionService {
 
     func stopRecognition() {
         shouldReportRecognitionErrors = false
-        cleanupRecognition(cancelAnalyzer: false, reportCleanupError: true)
+        cleanupRecognition(cancelAnalyzer: true, reportCleanupError: true)
     }
 
     /// transcriptionOptions:

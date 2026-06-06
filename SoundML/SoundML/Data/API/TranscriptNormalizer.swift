@@ -233,10 +233,12 @@ struct TranscriptNormalizer: TranscriptNormalizing {
     }
 
     private func debugPrint(_ message: String) {
+        #if DEBUG
         guard isDebugPrintEnabled else {
             return
         }
 
         print(message)
+        #endif
     }
 }
