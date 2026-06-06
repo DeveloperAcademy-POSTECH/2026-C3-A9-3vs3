@@ -9,5 +9,5 @@ import Foundation
 
 protocol ParticleHandling {
     func applyParticles(to matches: [DictionaryTermMatch], in text: String) -> [DictionaryTermMatch]
-    func particleAction(for particle: KoreanParticle) -> ParticleAction
+    func particleAction(for particle: KoreanParticle, replacementText: String) -> ParticleAction
 }

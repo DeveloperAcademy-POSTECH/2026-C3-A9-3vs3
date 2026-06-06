@@ -22,8 +22,8 @@ struct ParticleHandler: ParticleHandling {
         }
     }
 
-    func particleAction(for particle: KoreanParticle) -> ParticleAction {
-        policy.action(for: particle)
+    func particleAction(for particle: KoreanParticle, replacementText: String) -> ParticleAction {
+        policy.action(for: particle, replacementText: replacementText)
     }
 
     private func detectParticle(after range: Range<String.Index>, in text: String) -> KoreanParticle? {

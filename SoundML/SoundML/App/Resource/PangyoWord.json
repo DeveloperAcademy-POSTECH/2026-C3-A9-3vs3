@@ -1236,7 +1236,7 @@
     "id": 71,
     "word": "아삽",
     "englishWord": "ASAP",
-    "replacementWord": "가능한 빨리",
+    "replacementWord": "가능한 빠르게",
     "initialConsonant": "ㅇ",
     "meanings": [
       "가급적 빨리",
@@ -1522,7 +1522,7 @@
     "id": 87,
     "word": "오프라인",
     "englishWord": "Offline",
-    "replacementWord": "직접 만나서",
+    "replacementWord": "직접 만나 대면",
     "initialConsonant": "ㅇ",
     "meanings": [
       "온라인 메신저나 리모트 환경을 벗어나 직접 만나 대면하는 방식"
