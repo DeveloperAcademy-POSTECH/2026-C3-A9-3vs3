@@ -35,7 +35,7 @@ struct Translator: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             Spacer()
             VStack(alignment: .leading, spacing: 12){
-                Text("판교 사투리")
+                Text("일상어")
                     .pretendard(.medium, size: 14)
                     .foregroundStyle(Color("Gray#1"))
                     .frame(height: 20)

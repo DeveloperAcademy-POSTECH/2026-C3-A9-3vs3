@@ -11,6 +11,7 @@ struct OnboardingView: View {
     @Binding var isOnboardingCompleted: Bool
     @AppStorage(AppStorageKey.nickname) private var nickname: String = ""
     @AppStorage(AppStorageKey.selectedDomain) private var selectedJob: String = "없음"
+    @FocusState private var isNicknameFocused: Bool
     let buttonTitles = ["없음", "기획 및 비즈니스", "디자인", "개발", "마케팅 및 그로스", "관리 및 서포트", "기타"]
     var isFormValid: Bool {
             let isNicknameEntered = !nickname.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
@@ -21,6 +22,9 @@ struct OnboardingView: View {
         ZStack(alignment: .top){
             Color.white
                 .ignoresSafeArea()
+                .onTapGesture {
+                    isNicknameFocused = false
+                }
             VStack(alignment: .leading){
                 VStack(alignment: .leading, spacing: 24){
                     DefaultBar()
@@ -44,6 +48,10 @@ struct OnboardingView: View {
                                 .foregroundStyle(.black)
                                 .padding(.horizontal, 8)
                             NicknameField(text: $nickname)
+                                .focused($isNicknameFocused)
+                                .onSubmit {
+                                    isNicknameFocused = false
+                                }
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                         VStack(alignment: .leading, spacing: 24){
@@ -78,7 +86,10 @@ struct OnboardingView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 Spacer()
                 StepButton(title: "시작하기", isEnabled: isFormValid) {
-                    isOnboardingCompleted = true
+                    Task {
+                        _ = await LocalNotificationCenter.shared.scheduleDailyLearningNotification()
+                        isOnboardingCompleted = true
+                    }
                 }
                     .padding(.horizontal, 16)
                     .padding(.bottom, 34)

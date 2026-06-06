@@ -31,6 +31,7 @@ struct SpeechView: View {
             .padding(.all, 24)
             .padding(.top, 62)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .background(Color("BG#1"))
 
             VStack(alignment: .leading, spacing: 24) {
                 VStack(alignment: .leading, spacing: 12) {

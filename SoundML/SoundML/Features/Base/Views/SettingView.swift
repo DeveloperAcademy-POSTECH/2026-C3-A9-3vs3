@@ -15,6 +15,7 @@ struct SettingView: View {
     @State private var nickname: String = ""
     @State private var selectedJob: String = ""
     @State private var isNotificationOn = true
+    @FocusState private var isNicknameFocused: Bool
     let buttonTitles = ["없음", "기획 및 비즈니스", "디자인", "개발", "마케팅 및 그로스", "관리 및 서포트", "기타"]
     var isFormValid: Bool {
         let isNicknameNotEmpty = !nickname.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
@@ -28,6 +29,9 @@ struct SettingView: View {
         ZStack(alignment: .top){
             Color.white
                 .ignoresSafeArea()
+                .onTapGesture {
+                    isNicknameFocused = false
+                }
             VStack(alignment: .leading){
                 VStack(alignment: .leading, spacing: 24){
                     BackBar()
@@ -44,6 +48,10 @@ struct SettingView: View {
                                 .foregroundStyle(.black)
                                 .padding(.horizontal, 8)
                             NicknameField(text: $nickname)
+                                .focused($isNicknameFocused)
+                                .onSubmit {
+                                    isNicknameFocused = false
+                                }
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                         VStack(alignment: .leading, spacing: 24){
@@ -94,10 +102,12 @@ struct SettingView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 Spacer()
                 StepButton(title: "저장하기", isEnabled: isFormValid) {
-                    storedNickname = nickname
-                    storedJob = selectedJob
-                    storedNotification = isNotificationOn
-                    dismiss()
+                    Task {
+                        await updateNotificationSchedule(isEnabled: isNotificationOn)
+                        storedNickname = nickname
+                        storedJob = selectedJob
+                        dismiss()
+                    }
                 }
                     .padding(.horizontal, 16)
                     .padding(.bottom, 34)
@@ -109,6 +119,19 @@ struct SettingView: View {
             nickname = storedNickname
             selectedJob = storedJob
             isNotificationOn = storedNotification
+        }
+        .navigationBarBackButtonHidden(true)
+    }
+
+    @MainActor
+    private func updateNotificationSchedule(isEnabled: Bool) async {
+        if isEnabled {
+            let didSchedule = await LocalNotificationCenter.shared.scheduleDailyLearningNotification()
+            storedNotification = didSchedule
+            isNotificationOn = didSchedule
+        } else {
+            LocalNotificationCenter.shared.cancelDailyLearningNotification()
+            storedNotification = false
         }
     }
 }
