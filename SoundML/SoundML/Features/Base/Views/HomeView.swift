@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct HomeView: View {
-    @AppStorage("user_nickname") private var storedNickname: String = "바우와우"
+    @AppStorage(AppStorageKey.nickname) private var storedNickname: String = "바우와우"
     var body: some View {
         ZStack(alignment: .top) {
             Color.white

@@ -9,9 +9,9 @@ import SwiftUI
 
 struct SettingView: View {
     @Environment(\.dismiss) private var dismiss
-    @AppStorage("user_nickname") private var storedNickname: String = ""
-    @AppStorage("user_job") private var storedJob: String = "없음"
-    @AppStorage("user_notification") private var storedNotification: Bool = true
+    @AppStorage(AppStorageKey.nickname) private var storedNickname: String = ""
+    @AppStorage(AppStorageKey.selectedDomain) private var storedJob: String = "없음"
+    @AppStorage(AppStorageKey.isNotificationEnabled) private var storedNotification: Bool = true
     @State private var nickname: String = ""
     @State private var selectedJob: String = ""
     @State private var isNotificationOn = true
