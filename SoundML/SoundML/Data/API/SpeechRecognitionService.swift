@@ -289,11 +289,11 @@ final class SpeechRecognitionService {
     ) {
         inputNode.removeTap(onBus: 0)
 
-        inputNode.installTap(onBus: 0, bufferSize: 1024, format: inputFormat) { buffer, _ in
+        inputNode.installTap(onBus: 0, bufferSize: 1024, format: inputFormat) { [weak self] buffer, _ in
             let audioLevel = Self.normalizedAudioLevel(from: buffer)
 
             Task { @MainActor in
-                audioLevelHandler?(audioLevel)
+                self?.onAudioLevel?(audioLevel)
             }
 
             let analyzerBuffer: AVAudioPCMBuffer?
