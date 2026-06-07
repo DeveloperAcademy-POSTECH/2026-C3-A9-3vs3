@@ -28,6 +28,7 @@ final class SpeechRecognitionService {
 
     var onTranscript: ((String) -> Void)?
     var onError: ((Error) -> Void)?
+    var onAudioLevel: (@MainActor @Sendable (Float) -> Void)?
 
     convenience init(locale: Locale = Locale(identifier: "ko-KR")) {
         self.init(locale: locale, contextualStrings: ProperNoun.contextualStrings)
@@ -286,7 +287,15 @@ final class SpeechRecognitionService {
         audioConverter: AVAudioConverter?,
         inputBuilder: AsyncStream<AnalyzerInput>.Continuation
     ) {
+        let audioLevelHandler = onAudioLevel
+
         inputNode.installTap(onBus: 0, bufferSize: 1024, format: inputFormat) { buffer, _ in
+            let audioLevel = Self.normalizedAudioLevel(from: buffer)
+
+            Task { @MainActor in
+                audioLevelHandler?(audioLevel)
+            }
+
             let analyzerBuffer: AVAudioPCMBuffer?
 
             if let audioConverter {
@@ -305,6 +314,7 @@ final class SpeechRecognitionService {
 
     private func cleanupRecognition(cancelAnalyzer: Bool, reportCleanupError: Bool) {
         audioEngine.stop()
+        onAudioLevel?(0)
 
         if inputContinuation != nil {
             audioEngine.inputNode.removeTap(onBus: 0)
@@ -363,6 +373,26 @@ final class SpeechRecognitionService {
         }
 
         return AVAudioConverter(from: inputFormat, to: outputFormat)
+    }
+
+    private static func normalizedAudioLevel(from buffer: AVAudioPCMBuffer) -> Float {
+        guard let channelData = buffer.floatChannelData?.pointee,
+              buffer.frameLength > 0 else {
+            return 0
+        }
+
+        let frameCount = Int(buffer.frameLength)
+        var sumOfSquares: Float = 0
+
+        for index in 0..<frameCount {
+            let sample = channelData[index]
+            sumOfSquares += sample * sample
+        }
+
+        let rootMeanSquare = sqrt(sumOfSquares / Float(frameCount))
+        let decibels = 20 * log10(max(rootMeanSquare, 0.000_001))
+
+        return min(max((decibels + 50) / 50, 0), 1)
     }
 
     private static func convert(
