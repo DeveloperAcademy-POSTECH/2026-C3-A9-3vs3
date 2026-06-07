@@ -19,7 +19,7 @@ struct SearchTermButton: View {
             } label: {
                 Text(title)
                     .pretendard(.medium, size: 16)
-                    .foregroundStyle(.black)
+                    .foregroundStyle(.white)
                     .frame(height: 22)
             }
             .buttonStyle(.plain)
@@ -42,7 +42,7 @@ struct SearchTermButton: View {
         .padding(.vertical, 6)
         .background {
             RoundedRectangle(cornerRadius: 100)
-                .fill(Color("BG#1"))
+                .fill(Color("Gray#3"))
         }
     }
 }

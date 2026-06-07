@@ -58,58 +58,38 @@ struct DictionaryView: View {
             Color.white
                 .ignoresSafeArea()
             
-            ScrollView(.vertical, showsIndicators: false) {
+            VStack(alignment: .leading, spacing: 0) {
                 VStack(alignment: .leading, spacing: 12) {
                     DictionaryBar()
-                    
                     VStack(alignment: .leading, spacing: 24) {
                         SearchField(text: $serchTerm)
                         
                         if !searchHistories.isEmpty && serchTerm.isEmpty {
-                            VStack(alignment: .leading, spacing: 12) {
-                                HStack(alignment: .center) {
-                                    Text("최근 검색어")
-                                        .pretendard(.semibold, size: 18)
-                                        .frame(height: 25)
-                                        .foregroundStyle(.black)
-                                    Spacer()
-                                    Button(action: {
-                                        withAnimation(.easeInOut(duration: 0.25)) {
-                                            deleteAllSearchHistories()
-                                        }
-                                    }) {
-                                        Text("전체 삭제")
-                                            .pretendard(.medium, size: 16)
-                                            .frame(height: 22)
-                                            .foregroundStyle(Color("Gray#1"))
-                                    }
-                                    .buttonStyle(.plain)
-                                }
-                                .padding(.horizontal, 8)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                
-                                ScrollView(.horizontal, showsIndicators: false) {
-                                    HStack(spacing: 8) {
-                                        ForEach(searchHistories, id: \.historyID) { history in
-                                            SearchTermButton(
-                                                title: history.displayTerm,
-                                                onDelete: {
-                                                    withAnimation(.easeInOut(duration: 0.25)) {
-                                                        deleteSearchHistory(history)
-                                                    }
+                            ScrollView(.horizontal, showsIndicators: false) {
+                                HStack(alignment: .center, spacing: 8) {
+                                    ForEach(searchHistories, id: \.historyID) { history in
+                                        SearchTermButton(
+                                            title: history.displayTerm,
+                                            onDelete: {
+                                                withAnimation(.easeInOut(duration: 0.25)) {
+                                                    deleteSearchHistory(history)
                                                 }
-                                            )
-                                        }
+                                            }
+                                        )
                                     }
                                 }
+                                .frame(maxWidth: .infinity, alignment: .leading)
                             }
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .transition(.opacity)
                         }
                     }
                     .padding(.horizontal, 16)
                     .frame(maxWidth: .infinity, alignment: .leading)
-
+                }
+                .padding(.bottom, 24)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Color("BG#2"))
+                
+                ScrollView(.vertical, showsIndicators: false) {
                     if serchTerm.isEmpty {
                         LazyVStack(alignment: .leading, spacing: 0) {
                             ForEach(pangyoDatabase) { (data: PangyoTerm) in
@@ -124,6 +104,7 @@ struct DictionaryView: View {
                                 .buttonStyle(.plain)
                             }
                         }
+                        .padding(.vertical, 12)
                         .padding(.horizontal, 24)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .transition(.opacity)
@@ -156,8 +137,9 @@ struct DictionaryView: View {
                         .transition(.opacity)
                     }
                 }
+                .animation(.easeInOut(duration: 0.25), value: serchTerm)
             }
-            .animation(.easeInOut(duration: 0.25), value: serchTerm)
+            .frame(maxWidth: .infinity, alignment: .leading)
             
             LinearGradient(
                 gradient: Gradient(colors: [.white.opacity(0.0), .white.opacity(1.0)]),

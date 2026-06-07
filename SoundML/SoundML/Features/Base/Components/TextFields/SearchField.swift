@@ -33,7 +33,7 @@ struct SearchField: View {
         .padding(.all, 16)
         .overlay {
             RoundedRectangle(cornerRadius: 16)
-                .strokeBorder(Color("Stroke"), lineWidth: 1)
+                .strokeBorder(Color("Gray#3"), lineWidth: 1)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
