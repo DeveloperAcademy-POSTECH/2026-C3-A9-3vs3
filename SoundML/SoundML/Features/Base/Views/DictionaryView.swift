@@ -26,13 +26,19 @@ struct DictionaryView: View {
 
     @State private var serchTerm: String = ""
     @State private var selectedTermData: PangyoTerm? = nil
-    
-    private var pangyoDatabase: [PangyoTerm] {
-        let words = PangyoDataManager.shared.pangyoWords.isEmpty
+    @State private var isTermIndicatorVisible = false
+    @State private var selectedInitial: String? = nil
+    @State private var indicatorHideTask: Task<Void, Never>? = nil
+    @State private var initialHideTask: Task<Void, Never>? = nil
+
+    private var pangyoWords: [PangyoWordDTO] {
+        PangyoDataManager.shared.pangyoWords.isEmpty
             ? DefaultPangyoWords.words
             : PangyoDataManager.shared.pangyoWords
+    }
 
-        return words.map { word in
+    private var pangyoDatabase: [PangyoTerm] {
+        pangyoWords.map { word in
             PangyoTerm(
                 id: word.id,
                 term: word.word,
@@ -42,7 +48,15 @@ struct DictionaryView: View {
             )
         }
     }
-    
+
+    private var firstTermIDByInitial: [String: Int] {
+        pangyoWords.reduce(into: [:]) { result, word in
+            if result[word.initialConsonant] == nil {
+                result[word.initialConsonant] = word.id
+            }
+        }
+    }
+
     var filteredResults: [PangyoTerm] {
         let query = serchTerm.trimmingCharacters(in: .whitespacesAndNewlines)
 
@@ -52,18 +66,18 @@ struct DictionaryView: View {
             return matchKorean || matchEnglish
         }
     }
-     
+
     var body: some View {
         ZStack(alignment: .top) {
             Color.white
                 .ignoresSafeArea()
-            
+
             VStack(alignment: .leading, spacing: 0) {
                 VStack(alignment: .leading, spacing: 12) {
                     DictionaryBar()
                     VStack(alignment: .leading, spacing: 24) {
                         SearchField(text: $serchTerm)
-                        
+
                         if !searchHistories.isEmpty && serchTerm.isEmpty {
                             ScrollView(.horizontal, showsIndicators: false) {
                                 HStack(alignment: .center, spacing: 8) {
@@ -91,40 +105,14 @@ struct DictionaryView: View {
                 .padding(.bottom, 24)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(Color("BG#2"))
-                
-                ZStack(alignment: .top) {
-                    ScrollView(.vertical, showsIndicators: false) {
-                        if serchTerm.isEmpty {
-                            LazyVStack(alignment: .leading, spacing: 0) {
-                                ForEach(pangyoDatabase) { (data: PangyoTerm) in
-                                    NavigationLink(destination: DefinitionView(data: data)) {
-                                        SearchResults(term: data.term, engTerm: data.engTerm, definition: data.definition)
-                                    }
-                                    .simultaneousGesture(
-                                        TapGesture().onEnded {
-                                            saveSearchHistory(for: data)
-                                        }
-                                    )
-                                    .buttonStyle(.plain)
-                                }
-                            }
-                            .padding(.vertical, 12)
-                            .padding(.horizontal, 24)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .transition(.opacity)
-                        }
-                        
-                        if !serchTerm.isEmpty {
-                            LazyVStack(alignment: .leading, spacing: 0) {
-                                if filteredResults.isEmpty {
-                                    Text("'\(serchTerm)'에 대한 검색 결과가 없습니다.")
-                                        .pretendard(.medium, size: 16)
-                                        .foregroundStyle(Color("Gray#1"))
-                                        .padding(.top, 40)
-                                        .frame(maxWidth: .infinity, alignment: .center)
-                                } else {
-                                    ForEach(filteredResults) { (data: PangyoTerm) in
-                                        NavigationLink(destination: destinationView(for: data)) {
+
+                ScrollViewReader { proxy in
+                    ZStack(alignment: .top) {
+                        ScrollView(.vertical, showsIndicators: false) {
+                            if serchTerm.isEmpty {
+                                LazyVStack(alignment: .leading, spacing: 0) {
+                                    ForEach(pangyoDatabase) { (data: PangyoTerm) in
+                                        NavigationLink(destination: DefinitionView(data: data)) {
                                             SearchResults(term: data.term, engTerm: data.engTerm, definition: data.definition)
                                         }
                                         .simultaneousGesture(
@@ -133,26 +121,91 @@ struct DictionaryView: View {
                                             }
                                         )
                                         .buttonStyle(.plain)
+                                        .id(data.id)
+                                    }
+                                }
+                                .padding(.vertical, 12)
+                                .padding(.horizontal, 24)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .transition(.opacity)
+                            }
+
+                            if !serchTerm.isEmpty {
+                                LazyVStack(alignment: .leading, spacing: 0) {
+                                    if filteredResults.isEmpty {
+                                        Text("'\(serchTerm)'에 대한 검색 결과가 없습니다.")
+                                            .pretendard(.medium, size: 16)
+                                            .foregroundStyle(Color("Gray#1"))
+                                            .padding(.top, 40)
+                                            .frame(maxWidth: .infinity, alignment: .center)
+                                    } else {
+                                        ForEach(filteredResults) { (data: PangyoTerm) in
+                                            NavigationLink(destination: destinationView(for: data)) {
+                                                SearchResults(term: data.term, engTerm: data.engTerm, definition: data.definition)
+                                            }
+                                            .simultaneousGesture(
+                                                TapGesture().onEnded {
+                                                    saveSearchHistory(for: data)
+                                                }
+                                            )
+                                            .buttonStyle(.plain)
+                                        }
+                                    }
+                                }
+                                .padding(.horizontal, 24)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .transition(.opacity)
+                            }
+                        }
+                        .animation(.easeInOut(duration: 0.25), value: serchTerm)
+                        .onScrollPhaseChange { _, newPhase in
+                            if newPhase.isScrolling {
+                                showTermIndicator()
+                            } else {
+                                scheduleTermIndicatorHide()
+                            }
+                        }
+
+                        if serchTerm.isEmpty {
+                            HStack {
+                                Spacer()
+                                TermIndicator { initial in
+                                    showSelectedInitial(initial)
+
+                                    guard let termID = firstTermIDByInitial[initial] else {
+                                        return
+                                    }
+
+                                    showTermIndicator()
+
+                                    withAnimation(.easeOut(duration: 0.12)) {
+                                        proxy.scrollTo(termID, anchor: .top)
                                     }
                                 }
                             }
-                            .padding(.horizontal, 24)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .transition(.opacity)
+                            .padding(.trailing, 8)
+                            .padding(.top, 28)
+                            .opacity(isTermIndicatorVisible ? 1 : 0)
+                            .allowsHitTesting(isTermIndicatorVisible)
+                            .animation(.easeInOut(duration: 0.25), value: isTermIndicatorVisible)
                         }
                     }
-                    .animation(.easeInOut(duration: 0.25), value: serchTerm)
-                    
-                    HStack {
-                        Spacer()
-                        TermIndicator()
-                    }
-                    .padding(.trailing, 8)
-                    .padding(.top, 28)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            
+
+            if let selectedInitial {
+                Text(selectedInitial)
+                    .pretendard(.medium, size: 48)
+                    .foregroundStyle(.black)
+                    .padding(24)
+                    .background(Color("BG#1"))
+                    .clipShape(RoundedRectangle(cornerRadius: 16))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+                    .transition(.opacity)
+                    .allowsHitTesting(false)
+            }
+
             LinearGradient(
                 gradient: Gradient(colors: [.white.opacity(0.0), .white.opacity(1.0)]),
                 startPoint: .top,
@@ -169,8 +222,12 @@ struct DictionaryView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .ignoresSafeArea()
+        .onDisappear {
+            indicatorHideTask?.cancel()
+            initialHideTask?.cancel()
+        }
     }
-    
+
     @ViewBuilder
     private func destinationView(for data: PangyoTerm) -> some View {
         DefinitionView(data: data)
@@ -202,6 +259,50 @@ struct DictionaryView: View {
 
     private func deleteAllSearchHistories() {
         try? SearchHistoryStore.deleteAll(histories: searchHistories, in: modelContext)
+    }
+
+    private func showTermIndicator() {
+        indicatorHideTask?.cancel()
+
+        withAnimation(.easeInOut(duration: 0.25)) {
+            isTermIndicatorVisible = true
+        }
+    }
+
+    private func scheduleTermIndicatorHide() {
+        indicatorHideTask?.cancel()
+
+        indicatorHideTask = Task { @MainActor in
+            try? await Task.sleep(for: .seconds(3))
+
+            guard !Task.isCancelled else {
+                return
+            }
+
+            withAnimation(.easeInOut(duration: 0.35)) {
+                isTermIndicatorVisible = false
+            }
+        }
+    }
+
+    private func showSelectedInitial(_ initial: String) {
+        initialHideTask?.cancel()
+
+        withAnimation(.easeInOut(duration: 0.2)) {
+            selectedInitial = initial
+        }
+
+        initialHideTask = Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(700))
+
+            guard !Task.isCancelled else {
+                return
+            }
+
+            withAnimation(.easeInOut(duration: 0.2)) {
+                selectedInitial = nil
+            }
+        }
     }
 }
 

@@ -6,71 +6,61 @@
 //
 
 import SwiftUI
+import UIKit
 
 struct TermIndicator: View {
+    private let initials = [
+        "ㄱ", "ㄴ", "ㄷ", "ㄹ", "ㅁ", "ㅂ", "ㅅ",
+        "ㅇ", "ㅈ", "ㅊ", "ㅋ", "ㅌ", "ㅍ", "ㅎ"
+    ]
+    private let rowHeight: CGFloat = 14
+    private let rowSpacing: CGFloat = 12
+    private let verticalPadding: CGFloat = 12
+
+    var onSelect: (String) -> Void = { _ in }
+    @State private var lastSelectedInitial: String?
+
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("ㄱ")
-                .pretendard(.medium, size: 10)
-                .frame(height: 14)
-                .foregroundStyle(.white)
-            Text("ㄴ")
-                .pretendard(.medium, size: 10)
-                .frame(height: 14)
-                .foregroundStyle(.white)
-            Text("ㄷ")
-                .pretendard(.medium, size: 10)
-                .frame(height: 14)
-                .foregroundStyle(.white)
-            Text("ㄹ")
-                .pretendard(.medium, size: 10)
-                .frame(height: 14)
-                .foregroundStyle(.white)
-            Text("ㅁ")
-                .pretendard(.medium, size: 10)
-                .frame(height: 14)
-                .foregroundStyle(.white)
-            Text("ㅂ")
-                .pretendard(.medium, size: 10)
-                .frame(height: 14)
-                .foregroundStyle(.white)
-            Text("ㅅ")
-                .pretendard(.medium, size: 10)
-                .frame(height: 14)
-                .foregroundStyle(.white)
-            Text("ㅇ")
-                .pretendard(.medium, size: 10)
-                .frame(height: 14)
-                .foregroundStyle(.white)
-            Text("ㅈ")
-                .pretendard(.medium, size: 10)
-                .frame(height: 14)
-                .foregroundStyle(.white)
-            Text("ㅊ")
-                .pretendard(.medium, size: 10)
-                .frame(height: 14)
-                .foregroundStyle(.white)
-            Text("ㅋ")
-                .pretendard(.medium, size: 10)
-                .frame(height: 14)
-                .foregroundStyle(.white)
-            Text("ㅌ")
-                .pretendard(.medium, size: 10)
-                .frame(height: 14)
-                .foregroundStyle(.white)
-            Text("ㅍ")
-                .pretendard(.medium, size: 10)
-                .frame(height: 14)
-                .foregroundStyle(.white)
-            Text("ㅎ")
-                .pretendard(.medium, size: 10)
-                .frame(height: 14)
-                .foregroundStyle(.white)
+            ForEach(initials, id: \.self) { initial in
+                Text(initial)
+                    .pretendard(.medium, size: 10)
+                    .frame(height: 14)
+                    .foregroundStyle(.white)
+            }
         }
         .padding(.horizontal, 4)
         .padding(.vertical, 12)
         .background(Color("Gray#3"))
         .cornerRadius(100)
+        .contentShape(Rectangle())
+        .gesture(
+            DragGesture(minimumDistance: 0)
+                .onChanged { value in
+                    selectInitial(at: value.location.y)
+                }
+                .onEnded { _ in
+                    lastSelectedInitial = nil
+                }
+        )
+    }
+
+    private func selectInitial(at locationY: CGFloat) {
+        let rowStride = rowHeight + rowSpacing
+        let adjustedY = locationY - verticalPadding
+        let index = min(
+            max(Int((adjustedY + rowSpacing / 2) / rowStride), 0),
+            initials.count - 1
+        )
+        let initial = initials[index]
+
+        guard initial != lastSelectedInitial else {
+            return
+        }
+
+        lastSelectedInitial = initial
+        UISelectionFeedbackGenerator().selectionChanged()
+        onSelect(initial)
     }
 }
 
