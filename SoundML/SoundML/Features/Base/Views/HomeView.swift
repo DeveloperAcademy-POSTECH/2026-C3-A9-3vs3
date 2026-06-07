@@ -9,7 +9,26 @@ import SwiftUI
 
 struct HomeView: View {
     @AppStorage(AppStorageKey.nickname) private var storedNickname: String = "바우와우"
+
+    private var todayPangyoWord: PangyoWordDTO {
+        let words = PangyoDataManager.shared.pangyoWords.isEmpty
+            ? DefaultPangyoWords.words
+            : PangyoDataManager.shared.pangyoWords
+
+        let day = Calendar.current.ordinality(of: .day, in: .era, for: Date()) ?? 0
+        return words[day % words.count]
+    }
+
     var body: some View {
+        let todayWord = todayPangyoWord
+        let todayTerm = PangyoTerm(
+            id: todayWord.id,
+            term: todayWord.word,
+            engTerm: todayWord.englishWord,
+            definitions: todayWord.meanings,
+            example: todayWord.examples
+        )
+
         ZStack(alignment: .top) {
             Color.white
                 .ignoresSafeArea()
@@ -19,7 +38,7 @@ struct HomeView: View {
                     HStack(alignment: .center, spacing: 0){
                         VStack(alignment: .leading, spacing: 0) {
                             Nickname(nickname: storedNickname)
-                            RandomSentence(sentence: "오늘 할 일은 아삽으로", term: "아삽")
+                            RandomSentence(sentence: todayWord.dailySentence, term: todayWord.word)
                         }
                         .padding(.leading, 8)
                         .frame(maxWidth: .infinity, alignment: .leading) // 문장 길이 제한 있을 것 같음..
@@ -28,7 +47,14 @@ struct HomeView: View {
                     .padding(.horizontal, 16)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     VStack(alignment: .leading, spacing: 24) {
-                        RandomTerm(term: "아삽", engTerm: "As Soon As Possible", definition: "가능한 한 빨리 업무를 처리해야 하는 상황에서 사용")
+                        NavigationLink(destination: DefinitionView(data: todayTerm)) {
+                            RandomTerm(
+                                term: todayWord.word,
+                                engTerm: todayWord.englishWord,
+                                definition: todayWord.meanings.first ?? ""
+                            )
+                        }
+                        .buttonStyle(.plain)
                         VStack(alignment: .leading, spacing: 12){
                             Text("판교 사투리 번역기")
                                 .pretendard(.semibold, size: 20)
