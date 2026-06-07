@@ -13,6 +13,7 @@ enum DefaultPangyoWords {
             id: 1,
             word: "아삽",
             englishWord: "ASAP",
+            replacementWord: "가능한 빨리",
             initialConsonant: "ㅇ",
             meanings: ["가급적 빨리"],
             aliases: ["asap", "ASAP", "Asap", "아삽", "에이셉"],
