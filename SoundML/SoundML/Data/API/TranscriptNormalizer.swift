@@ -83,15 +83,12 @@ struct TranscriptNormalizer: TranscriptNormalizing {
             let replacement = replacement(for: match)
             let replacementLowerBound = normalizedText.endIndex
             normalizedText += replacement.text
-            let annotationUpperBound = normalizedText.index(
-                replacementLowerBound,
-                offsetBy: replacement.annotationText.count
-            )
+            let replacementUpperBound = normalizedText.endIndex
 
-            if replacementLowerBound < annotationUpperBound {
+            if replacementLowerBound < replacementUpperBound {
                 annotations.append(
                     TranscriptTextAnnotation(
-                        range: replacementLowerBound..<annotationUpperBound,
+                        range: replacementLowerBound..<replacementUpperBound,
                         kind: .switchedPangyoWord
                     )
                 )
@@ -149,30 +146,18 @@ struct TranscriptNormalizer: TranscriptNormalizing {
         }
     }
 
-    private func replacement(for match: DictionaryTermMatch) -> (
-        range: Range<String.Index>,
-        text: String,
-        annotationText: String
-    ) {
+    private func replacement(for match: DictionaryTermMatch) -> (range: Range<String.Index>, text: String) {
         guard let particle = match.particle else {
-            return (match.aliasRange, match.replacementText, match.replacementText)
+            return (match.aliasRange, match.replacementText)
         }
 
-        switch particleHandler.particleAction(for: particle, replacementText: match.replacementText) {
+        switch particleHandler.particleAction(for: particle) {
         case .keep:
-            return (match.aliasRange, match.replacementText, match.replacementText)
+            return (match.aliasRange, match.replacementText)
         case .drop:
-            return (
-                match.aliasRange.lowerBound..<particle.range.upperBound,
-                match.replacementText,
-                match.replacementText
-            )
+            return (match.aliasRange.lowerBound..<particle.range.upperBound, match.replacementText)
         case .replace(let replacementParticle):
-            return (
-                match.aliasRange.lowerBound..<particle.range.upperBound,
-                match.replacementText + replacementParticle,
-                match.replacementText
-            )
+            return (match.aliasRange.lowerBound..<particle.range.upperBound, match.replacementText + replacementParticle)
         }
     }
 
@@ -206,7 +191,7 @@ struct TranscriptNormalizer: TranscriptNormalizing {
                 return "\"\(match.alias)\": particle none"
             }
 
-            return "\"\(match.alias)\": particle \"\(particle.text)\" @ \(offsetDescription(particle.range, in: text)), policy \(describeAction(particleHandler.particleAction(for: particle, replacementText: match.replacementText)))"
+            return "\"\(match.alias)\": particle \"\(particle.text)\" @ \(offsetDescription(particle.range, in: text)), policy \(describeAction(particleHandler.particleAction(for: particle)))"
         }.joined(separator: ", ")
     }
 
