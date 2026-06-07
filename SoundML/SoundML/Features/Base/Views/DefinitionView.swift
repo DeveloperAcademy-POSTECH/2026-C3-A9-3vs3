@@ -37,11 +37,15 @@ struct DefinitionView: View {
                     }
                     .padding(.horizontal, 24)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    Definition(index: 1, definition: data.definition)
-                        .padding(.horizontal, 24)
+                    VStack(alignment: .leading, spacing: 12) {
+                        ForEach(Array(data.definitions.enumerated()), id: \.offset) { index, definition in
+                            Definition(index: index + 1, definition: definition)
+                        }
+                    }
+                    .padding(.horizontal, 24)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                Example(example: "실제 사용 예시 데이터는 추후 개발자 컴포넌트 바인딩 단계에서 업데이트될 예정입니다.")
+                Example(example: data.example)
                     .padding(.horizontal, 16)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -54,8 +58,13 @@ struct DefinitionView: View {
 
 #Preview {
     DefinitionView(data: PangyoTerm(
+        id: 1,
         term: "씨레벨",
         engTerm: "C-Level",
-        definition: "기업의 최고 경영진. 전략적인 의사결정을 내리고 기업의 방향성을 정하는 중요한 역할"
+        definitions: [
+            "기업의 최고 경영진",
+            "전략적인 의사결정을 내리고 기업의 방향성을 정하는 중요한 역할"
+        ],
+        example: "이번 의사결정은 씨레벨에서 컨펌이 필요합니다."
     ))
 }
