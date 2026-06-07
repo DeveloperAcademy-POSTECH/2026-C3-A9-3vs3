@@ -92,7 +92,8 @@ struct TranscriptNormalizer: TranscriptNormalizing {
                 annotations.append(
                     TranscriptTextAnnotation(
                         range: replacementLowerBound..<annotationUpperBound,
-                        kind: .switchedPangyoWord
+                        kind: .switchedPangyoWord,
+                        word: match.word
                     )
                 )
             }
@@ -109,7 +110,35 @@ struct TranscriptNormalizer: TranscriptNormalizing {
             annotations: &annotations
         )
 
-        return TranscriptNormalizationResult(text: normalizedText, annotations: annotations)
+        return TranscriptNormalizationResult(
+            sourceText: text,
+            sourceAnnotations: makeSourceAnnotations(
+                matches: sortedMatches,
+                preservedSpans: preservedSpans
+            ),
+            text: normalizedText,
+            annotations: annotations
+        )
+    }
+
+    private func makeSourceAnnotations(
+        matches: [DictionaryTermMatch],
+        preservedSpans: [TextSpan]
+    ) -> [TranscriptTextAnnotation] {
+        let preservedAnnotations = preservedSpans.map {
+            TranscriptTextAnnotation(range: $0.range, kind: .preservedTerm)
+        }
+        let pangyoWordAnnotations = matches.map {
+            TranscriptTextAnnotation(
+                range: $0.aliasRange,
+                kind: .switchedPangyoWord,
+                word: $0.word
+            )
+        }
+
+        return (preservedAnnotations + pangyoWordAnnotations).sorted {
+            $0.range.lowerBound < $1.range.lowerBound
+        }
     }
 
     private func appendText(

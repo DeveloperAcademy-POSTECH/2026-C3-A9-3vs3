@@ -5,11 +5,13 @@
 //  Created by 하진엽 on 6/5/26.
 //
 
+import AVFoundation
 import SwiftUI
 
 struct DefinitionView: View {
     
     let data: PangyoTerm
+    @State private var speechSynthesizer = AVSpeechSynthesizer()
     
     var body: some View {
         ZStack(alignment: .top) {
@@ -27,7 +29,9 @@ struct DefinitionView: View {
                                 .frame(height: 67)
                                 .foregroundStyle(.black)
                             
-                            TTSButton()
+                            TTSButton {
+                                speakTerm()
+                            }
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                         Text(data.engTerm)
@@ -53,6 +57,28 @@ struct DefinitionView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .ignoresSafeArea()
         .navigationBarBackButtonHidden(true)
+    }
+
+    private func speakTerm() {
+        if speechSynthesizer.isSpeaking {
+            speechSynthesizer.stopSpeaking(at: .immediate)
+        }
+
+        do {
+            try AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
+            try AVAudioSession.sharedInstance().setActive(true)
+        } catch {
+            #if DEBUG
+            print("[DefinitionView] Failed to configure audio session for TTS: \(error.localizedDescription)")
+            #endif
+        }
+
+        let utterance = AVSpeechUtterance(string: data.term)
+        utterance.voice = AVSpeechSynthesisVoice(language: "ko-KR")
+        utterance.rate = AVSpeechUtteranceDefaultSpeechRate
+        utterance.pitchMultiplier = 1.0
+
+        speechSynthesizer.speak(utterance)
     }
 }
 
