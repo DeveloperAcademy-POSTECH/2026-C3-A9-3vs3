@@ -70,6 +70,9 @@ struct DictionaryView: View {
                                     ForEach(searchHistories, id: \.historyID) { history in
                                         SearchTermButton(
                                             title: history.displayTerm,
+                                            onSelect: {
+                                                openSearchHistory(history)
+                                            },
                                             onDelete: {
                                                 withAnimation(.easeInOut(duration: 0.25)) {
                                                     deleteSearchHistory(history)
@@ -173,6 +176,15 @@ struct DictionaryView: View {
             displayTerm: data.term,
             in: modelContext
         )
+    }
+
+    private func openSearchHistory(_ history: SearchHistoryEntity) {
+        guard let term = pangyoDatabase.first(where: { String($0.id) == history.matchedTermID })
+            ?? pangyoDatabase.first(where: { $0.term == history.displayTerm }) else {
+            return
+        }
+
+        selectedTermData = term
     }
 
     private func deleteSearchHistory(_ history: SearchHistoryEntity) {
