@@ -6,11 +6,13 @@
 //
 
 import SwiftUI
+import UIKit
 
 struct SpeechView: View {
 
     let namespace: Namespace.ID
     @ObservedObject var viewModel: SpeechViewModel
+    @State private var selectedTermData: PangyoTerm?
     
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -21,12 +23,27 @@ struct SpeechView: View {
                     .frame(height: 25)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .foregroundStyle(Color("Gray#1"))
-                Text(pangyoTranscriptText)
-                    .pretendard(.medium, size: 24)
-                    .frame(height: 102, alignment: .topLeading)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .foregroundStyle(viewModel.rawTranscript.isEmpty ? Color("Gray#1") : .black)
-                    .lineLimit(3)
+                ScrollViewReader { proxy in
+                    ScrollView(.vertical, showsIndicators: false) {
+                        Text(taggedTranscriptAttributedString(
+                            segments: viewModel.rawTranscriptSegments,
+                            fallbackText: pangyoTranscriptText,
+                            fallbackColor: viewModel.rawTranscript.isEmpty ? Color("Gray#1") : .black,
+                            defaultColor: .black
+                        ))
+                            .lineSpacing(9.6)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        Color.clear
+                            .frame(height: 1)
+                            .id("pangyoTranscriptBottom")
+                    }
+                    .frame(height: 170, alignment: .topLeading)
+                    .onChange(of: viewModel.rawTranscript) { _, _ in
+                        withAnimation(.easeInOut(duration: 0.2)) {
+                            proxy.scrollTo("pangyoTranscriptBottom", anchor: .bottom)
+                        }
+                    }
+                }
             }
             .padding(.all, 24)
             .padding(.top, 62)
@@ -40,11 +57,27 @@ struct SpeechView: View {
                         .frame(height: 25)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .foregroundStyle(Color("Gray#1"))
-                    Text(normalizedAttributedString)
-                        .pretendard(.medium, size: 24)
-                        .frame(height: 102, alignment: .topLeading)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .lineLimit(3)
+                    ScrollViewReader { proxy in
+                        ScrollView(.vertical, showsIndicators: false) {
+                            Text(taggedTranscriptAttributedString(
+                                segments: viewModel.transcriptSegments,
+                                fallbackText: normalizedTranscriptText,
+                                fallbackColor: viewModel.transcript.isEmpty ? Color("Gray#1") : .white,
+                                defaultColor: .white
+                            ))
+                                .lineSpacing(9.6)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                            Color.clear
+                                .frame(height: 1)
+                                .id("normalizedTranscriptBottom")
+                        }
+                        .frame(height: 170, alignment: .topLeading)
+                        .onChange(of: viewModel.transcript) { _, _ in
+                            withAnimation(.easeInOut(duration: 0.2)) {
+                                proxy.scrollTo("normalizedTranscriptBottom", anchor: .bottom)
+                            }
+                        }
+                    }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -56,6 +89,19 @@ struct SpeechView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .onChange(of: viewModel.isRecording) { oldValue, newValue in
+            guard oldValue, !newValue else {
+                return
+            }
+
+            UINotificationFeedbackGenerator().notificationOccurred(.success)
+        }
+        .environment(\.openURL, OpenURLAction { url in
+            handleTranscriptLink(url)
+        })
+        .navigationDestination(item: $selectedTermData) { data in
+            DefinitionView(data: data)
+        }
     }
 
     private var pangyoTranscriptText: String {
@@ -75,30 +121,109 @@ struct SpeechView: View {
         return viewModel.transcript
     }
 
-    private var normalizedAttributedString: AttributedString {
-        guard !viewModel.transcriptSegments.isEmpty else {
-            var attributedString = AttributedString(normalizedTranscriptText)
-            attributedString.foregroundColor = viewModel.transcript.isEmpty ? Color("Gray#1") : .white
+    private func taggedTranscriptAttributedString(
+        segments: [TranscriptDisplaySegment],
+        fallbackText: String,
+        fallbackColor: Color,
+        defaultColor: Color
+    ) -> AttributedString {
+        guard !segments.isEmpty else {
+            var attributedString = AttributedString(fallbackText)
+            attributedString.font = .pretendard(.medium, size: 24)
+            attributedString.kern = -0.6
+            attributedString.foregroundColor = fallbackColor
             return attributedString
         }
 
-        return viewModel.transcriptSegments.reduce(into: AttributedString()) { attributedString, segment in
-            var segmentString = AttributedString(segment.text)
-
-            switch segment.annotationKind {
-            case .preservedTerm:
-                segmentString.foregroundColor = .blue
-                segmentString.underlineStyle = .single
-                segmentString.underlineColor = .blue
-            case .switchedPangyoWord:
-                segmentString.foregroundColor = .red
-                segmentString.underlineStyle = .single
-                segmentString.underlineColor = .red
-            case nil:
-                segmentString.foregroundColor = .white
-            }
-
-            attributedString.append(segmentString)
+        return segments.reduce(into: AttributedString()) { attributedString, segment in
+            attributedString.append(
+                taggedSegmentAttributedString(segment, defaultColor: defaultColor)
+            )
         }
+    }
+
+    private func taggedSegmentAttributedString(
+        _ segment: TranscriptDisplaySegment,
+        defaultColor: Color
+    ) -> AttributedString {
+        guard let annotationKind = segment.annotationKind else {
+            var attributedString = AttributedString(segment.text)
+            attributedString.font = .pretendard(.medium, size: 24)
+            attributedString.kern = -0.6
+            attributedString.foregroundColor = defaultColor
+            return attributedString
+        }
+
+        let color = color(for: annotationKind)
+        var attributedString = AttributedString(segment.text)
+        attributedString.font = .pretendard(.medium, size: 24)
+        attributedString.kern = -0.6
+        attributedString.foregroundColor = color
+        attributedString.underlineStyle = .single
+
+        if let word = segment.word {
+            attributedString.link = transcriptLink(for: word)
+        }
+
+        guard let tagNumber = segment.tagNumber else {
+            return attributedString
+        }
+
+        var tagString = AttributedString("\(tagNumber)")
+        tagString.font = .pretendard(.semibold, size: 10)
+        tagString.kern = 0
+        tagString.foregroundColor = color
+        tagString.baselineOffset = 9
+
+        if let word = segment.word {
+            tagString.link = transcriptLink(for: word)
+        }
+
+        attributedString.append(tagString)
+        return attributedString
+    }
+
+    private func color(for annotationKind: TranscriptAnnotationKind) -> Color {
+        switch annotationKind {
+        case .preservedTerm:
+            return .blue
+        case .switchedPangyoWord:
+            return .red
+        }
+    }
+
+    private func transcriptLink(for word: PangyoWordDTO) -> URL? {
+        URL(string: "soundml://pangyo-term/\(word.id)")
+    }
+
+    private func handleTranscriptLink(_ url: URL) -> OpenURLAction.Result {
+        guard url.scheme == "soundml",
+              url.host == "pangyo-term",
+              let idString = url.pathComponents.dropFirst().first,
+              let id = Int(idString),
+              let word = pangyoWord(id: id) else {
+            return .systemAction
+        }
+
+        selectedTermData = pangyoTerm(from: word)
+        return .handled
+    }
+
+    private func pangyoWord(id: Int) -> PangyoWordDTO? {
+        let words = PangyoDataManager.shared.pangyoWords.isEmpty
+            ? DefaultPangyoWords.words
+            : PangyoDataManager.shared.pangyoWords
+
+        return words.first { $0.id == id }
+    }
+
+    private func pangyoTerm(from word: PangyoWordDTO) -> PangyoTerm {
+        PangyoTerm(
+            id: word.id,
+            term: word.word,
+            engTerm: word.englishWord,
+            definitions: word.meanings,
+            example: word.examples
+        )
     }
 }

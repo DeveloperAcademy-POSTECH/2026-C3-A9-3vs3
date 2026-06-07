@@ -85,6 +85,10 @@ final class SpeechRecognitionService {
             try await installationRequest.downloadAndInstall()
         }
 
+        let audioSession = AVAudioSession.sharedInstance()
+        try audioSession.setCategory(.record, mode: .measurement, options: .duckOthers)
+        try audioSession.setActive(true, options: .notifyOthersOnDeactivation)
+
         let inputNode = audioEngine.inputNode
         let inputFormat = inputNode.outputFormat(forBus: 0)
 
@@ -124,10 +128,6 @@ final class SpeechRecognitionService {
             audioConverter: audioConverter,
             inputBuilder: inputBuilder
         )
-
-        let audioSession = AVAudioSession.sharedInstance()
-        try audioSession.setCategory(.record, mode: .measurement, options: .duckOthers)
-        try audioSession.setActive(true, options: .notifyOthersOnDeactivation)
 
         audioEngine.prepare()
 
@@ -287,13 +287,13 @@ final class SpeechRecognitionService {
         audioConverter: AVAudioConverter?,
         inputBuilder: AsyncStream<AnalyzerInput>.Continuation
     ) {
-        let audioLevelHandler = onAudioLevel
+        inputNode.removeTap(onBus: 0)
 
-        inputNode.installTap(onBus: 0, bufferSize: 1024, format: inputFormat) { buffer, _ in
+        inputNode.installTap(onBus: 0, bufferSize: 1024, format: inputFormat) { [weak self] buffer, _ in
             let audioLevel = Self.normalizedAudioLevel(from: buffer)
 
             Task { @MainActor in
-                audioLevelHandler?(audioLevel)
+                self?.onAudioLevel?(audioLevel)
             }
 
             let analyzerBuffer: AVAudioPCMBuffer?
@@ -314,11 +314,8 @@ final class SpeechRecognitionService {
 
     private func cleanupRecognition(cancelAnalyzer: Bool, reportCleanupError: Bool) {
         audioEngine.stop()
-        onAudioLevel?(0)
-
-        if inputContinuation != nil {
-            audioEngine.inputNode.removeTap(onBus: 0)
-        }
+        audioEngine.inputNode.removeTap(onBus: 0)
+        audioEngine.reset()
 
         inputContinuation?.finish()
         inputContinuation = nil

@@ -12,11 +12,14 @@ struct TranscriptDisplaySegment: Identifiable {
     let id = UUID()
     let text: String
     let annotationKind: TranscriptAnnotationKind?
+    let tagNumber: Int?
+    let word: PangyoWordDTO?
 }
 
 @MainActor
 final class SpeechViewModel: ObservableObject {
     @Published private(set) var rawTranscript = ""
+    @Published private(set) var rawTranscriptSegments: [TranscriptDisplaySegment] = []
     @Published private(set) var transcript = ""
     @Published private(set) var transcriptSegments: [TranscriptDisplaySegment] = []
     @Published private(set) var isRecording = false
@@ -46,6 +49,7 @@ final class SpeechViewModel: ObservableObject {
     func startRecognition() {
         Task {
             do {
+                resetTranscript()
                 try await speechRecognitionService.startRecognition()
                 isRecording = speechRecognitionService.isRecording
                 errorMessage = nil
@@ -79,8 +83,17 @@ final class SpeechViewModel: ObservableObject {
             Task { @MainActor in
                 guard let self else { return }
 
+                if self.shouldStopForTranscriptReset(incomingTranscript: transcript) {
+                    #if DEBUG
+                    print("[SpeechViewModel] transcript reset detected. stop recognition.")
+                    print("[SpeechViewModel] previous=\(self.rawTranscript)")
+                    print("[SpeechViewModel] incoming=\(transcript)")
+                    #endif
+                    self.stopRecognition()
+                    return
+                }
+
                 let normalizationResult = self.transcriptNormalizer.normalizeWithAnnotations(transcript)
-                self.rawTranscript = transcript
                 self.applyNormalizationResult(normalizationResult)
             }
         }
@@ -105,45 +118,97 @@ final class SpeechViewModel: ObservableObject {
         isRecording = speechRecognitionService.isRecording
     }
 
-    private func applyNormalizationResult(_ result: TranscriptNormalizationResult) {
-        transcript = result.text
-        transcriptSegments = makeDisplaySegments(from: result)
+    private func resetTranscript() {
+        rawTranscript = ""
+        rawTranscriptSegments = []
+        transcript = ""
+        transcriptSegments = []
     }
 
-    private func makeDisplaySegments(from result: TranscriptNormalizationResult) -> [TranscriptDisplaySegment] {
-        guard !result.text.isEmpty else {
+    private func applyNormalizationResult(_ result: TranscriptNormalizationResult) {
+        rawTranscript = result.sourceText
+        rawTranscriptSegments = makeDisplaySegments(
+            text: result.sourceText,
+            annotations: result.sourceAnnotations
+        )
+        transcript = result.text
+        transcriptSegments = makeDisplaySegments(
+            text: result.text,
+            annotations: result.annotations
+        )
+    }
+
+    private func shouldStopForTranscriptReset(incomingTranscript: String) -> Bool {
+        guard isRecording else {
+            return false
+        }
+
+        let previousTranscript = rawTranscript.trimmingCharacters(in: .whitespacesAndNewlines)
+        let nextTranscript = incomingTranscript.trimmingCharacters(in: .whitespacesAndNewlines)
+
+        guard !previousTranscript.isEmpty else {
+            return false
+        }
+
+        guard !nextTranscript.isEmpty else {
+            return true
+        }
+
+        return nextTranscript.count + 8 < previousTranscript.count
+    }
+
+    private func makeDisplaySegments(
+        text: String,
+        annotations: [TranscriptTextAnnotation]
+    ) -> [TranscriptDisplaySegment] {
+        guard !text.isEmpty else {
             return []
         }
 
         var segments: [TranscriptDisplaySegment] = []
-        var cursor = result.text.startIndex
-        let annotations = result.annotations.sorted { $0.range.lowerBound < $1.range.lowerBound }
+        var cursor = text.startIndex
+        let sortedAnnotations = annotations.sorted { $0.range.lowerBound < $1.range.lowerBound }
+        var tagNumber = 1
 
-        for annotation in annotations {
+        for annotation in sortedAnnotations {
             if cursor < annotation.range.lowerBound {
                 segments.append(
                     TranscriptDisplaySegment(
-                        text: String(result.text[cursor..<annotation.range.lowerBound]),
-                        annotationKind: nil
+                        text: String(text[cursor..<annotation.range.lowerBound]),
+                        annotationKind: nil,
+                        tagNumber: nil,
+                        word: nil
                     )
                 )
             }
 
+            let segmentTagNumber: Int?
+            if annotation.kind == .switchedPangyoWord {
+                segmentTagNumber = tagNumber
+                tagNumber += 1
+            } else {
+                segmentTagNumber = nil
+            }
+
             segments.append(
                 TranscriptDisplaySegment(
-                    text: String(result.text[annotation.range]),
-                    annotationKind: annotation.kind
+                    text: String(text[annotation.range]),
+                    annotationKind: annotation.kind,
+                    tagNumber: segmentTagNumber,
+                    word: annotation.word
                 )
             )
 
             cursor = annotation.range.upperBound
         }
 
-        if cursor < result.text.endIndex {
+        if cursor < text.endIndex {
             segments.append(
                 TranscriptDisplaySegment(
-                    text: String(result.text[cursor..<result.text.endIndex]),
-                    annotationKind: nil
+                    text: String(text[cursor..<text.endIndex]),
+                    annotationKind: nil,
+                    tagNumber: nil,
+                    word: nil
                 )
             )
         }
