@@ -25,7 +25,7 @@ struct SpeechView: View {
                     .pretendard(.medium, size: 24)
                     .frame(height: 102, alignment: .topLeading)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .foregroundStyle(.black)
+                    .foregroundStyle(viewModel.rawTranscript.isEmpty ? Color("Gray#1") : .black)
                     .lineLimit(3)
             }
             .padding(.all, 24)
@@ -60,7 +60,8 @@ struct SpeechView: View {
 
     private var pangyoTranscriptText: String {
         guard !viewModel.rawTranscript.isEmpty else {
-            return viewModel.isRecording ? "말하는 내용을 듣고 있어요" : "마이크 버튼을 한 번 더 누르면 녹음이 시작돼요"
+            return viewModel.isRecording ? "..." : "판교 사투리를 들려주세요"
+            
         }
 
         return viewModel.rawTranscript
@@ -68,7 +69,7 @@ struct SpeechView: View {
 
     private var normalizedTranscriptText: String {
         guard !viewModel.transcript.isEmpty else {
-            return viewModel.isRecording ? "변환할 문장을 기다리고 있어요" : "녹음 후 변환된 문장이 여기에 표시돼요"
+            return viewModel.isRecording ? "..." : ""
         }
 
         return viewModel.transcript
@@ -77,7 +78,7 @@ struct SpeechView: View {
     private var normalizedAttributedString: AttributedString {
         guard !viewModel.transcriptSegments.isEmpty else {
             var attributedString = AttributedString(normalizedTranscriptText)
-            attributedString.foregroundColor = .white
+            attributedString.foregroundColor = viewModel.transcript.isEmpty ? Color("Gray#1") : .white
             return attributedString
         }
 
