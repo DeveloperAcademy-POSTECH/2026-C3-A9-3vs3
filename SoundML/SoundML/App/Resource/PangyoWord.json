@@ -3,6 +3,7 @@
     "id": 1,
     "word": "그로스",
     "englishWord": "Growth",
+    "replacementWord": "빠르게 성장시키는 방법",
     "initialConsonant": "ㄱ",
     "meanings": [
       "데이터 기반의 빠른 성장 전략"
@@ -16,6 +17,7 @@
     "id": 2,
     "word": "그로스해킹",
     "englishWord": "Growth Hacking",
+    "replacementWord": "빠른 성장을 위한 실험",
     "initialConsonant": "ㄱ",
     "meanings": [
       "제품, 마케팅, 데이터 분석을 결합해 빠른 사용자 성장을 이끄는 전략"
@@ -33,6 +35,7 @@
     "id": 3,
     "word": "논블로킹",
     "englishWord": "Non-blocking",
+    "replacementWord": "멈추지 않는 방식",
     "initialConsonant": "ㄴ",
     "meanings": [
       "특정 작업의 완료를 기다리지 않고 다음 작업을 진행할 수 있는 방식"
@@ -50,6 +53,7 @@
     "id": 4,
     "word": "니치 마케팅",
     "englishWord": "Niche Marketing",
+    "replacementWord": "틈새를 노리는 마케팅",
     "initialConsonant": "ㄴ",
     "meanings": [
       "대중 시장이 아닌 특정 성격을 가진 소규모 틈새시장을 타겟팅하는 마케팅 전략"
@@ -67,6 +71,7 @@
     "id": 5,
     "word": "데드라인",
     "englishWord": "Deadline",
+    "replacementWord": "마감 기한",
     "initialConsonant": "ㄷ",
     "meanings": [
       "마감 기한",
@@ -85,6 +90,7 @@
     "id": 6,
     "word": "데모",
     "englishWord": "Demo",
+    "replacementWord": "보여주기",
     "initialConsonant": "ㄷ",
     "meanings": [
       "완성된 결과물을 이해관계자에게 시연하는 자리"
@@ -100,6 +106,7 @@
     "id": 7,
     "word": "데모데이",
     "englishWord": "Demo Day",
+    "replacementWord": "시연하는 날",
     "initialConsonant": "ㄷ",
     "meanings": [
       "개발된 기능이나 제품을 내부 팀 또는 외부 투자자에게 시연하는 날"
@@ -111,12 +118,13 @@
       "대무데이",
       "대모대이"
     ],
-    "examples": "아카데미 최종 데모데이 때 우리 앱을 씨레벨 분들께 선보이게 됩니다."
+    "examples": "아카데미 최종 데모데이에 우리 앱을 씨레벨 분들께 선보이게 됩니다."
   },
   {
     "id": 8,
     "word": "데일리스크럼",
     "englishWord": "Daily Scrum",
+    "replacementWord": "매일 진행 상황 공유 회의",
     "initialConsonant": "ㄷ",
     "meanings": [
       "매일 하는 업무 공유 회의"
@@ -134,6 +142,7 @@
     "id": 9,
     "word": "데일리 스탠드업",
     "englishWord": "Daily Stand-up",
+    "replacementWord": "매일 아침 공유 회의",
     "initialConsonant": "ㄷ",
     "meanings": [
       "매일 아침 짧게 서서 진행 상황을 공유하는 스크럼 미팅"
@@ -151,6 +160,7 @@
     "id": 10,
     "word": "데이터 애널리스트",
     "englishWord": "Data Analyst",
+    "replacementWord": "데이터 분석가",
     "initialConsonant": "ㄷ",
     "meanings": [
       "데이터 분석가"
@@ -168,6 +178,7 @@
     "id": 11,
     "word": "데이터 엔지니어",
     "englishWord": "Data Engineer",
+    "replacementWord": "데이터 관리 담당자",
     "initialConsonant": "ㄷ",
     "meanings": [
       "데이터 엔지니어"
@@ -185,9 +196,10 @@
     "id": 12,
     "word": "데이터 사이언티스트",
     "englishWord": "Data Scientist",
+    "replacementWord": "데이터 분석 전문가",
     "initialConsonant": "ㄷ",
     "meanings": [
-      "데이터 싸이언티스트"
+      "데이터 분석 전문가"
     ],
     "aliases": [
       "대이터 사이언티스트",
@@ -202,6 +214,7 @@
     "id": 13,
     "word": "드라이브",
     "englishWord": "Drive",
+    "replacementWord": "주도",
     "initialConsonant": "ㄷ",
     "meanings": [
       "프로젝트나 안건을 주도적으로 이끌어나가는 것"
@@ -215,6 +228,7 @@
     "id": 14,
     "word": "듀데잇",
     "englishWord": "Due Date",
+    "replacementWord": "마감일",
     "initialConsonant": "ㄷ",
     "meanings": [
       "마감 기한"
@@ -232,6 +246,7 @@
     "id": 15,
     "word": "듀딜",
     "englishWord": "Due Diligence",
+    "replacementWord": "꼼꼼한 사전 검토",
     "initialConsonant": "ㄷ",
     "meanings": [
       "투자 집행 전 투자 대상 기업의 재무·법률·사업·기술 등을 면밀히 검토하는 실사 과정"
@@ -247,6 +262,7 @@
     "id": 16,
     "word": "디펜던시",
     "englishWord": "Dependency",
+    "replacementWord": "의존 관계",
     "initialConsonant": "ㄷ",
     "meanings": [
       "다른 시스템이나 팀의 작업에 의존하는 상태"
@@ -264,6 +280,7 @@
     "id": 17,
     "word": "디플로이",
     "englishWord": "Deploy",
+    "replacementWord": "배포",
     "initialConsonant": "ㄷ",
     "meanings": [
       "개발된 소프트웨어를 서버나 운영 환경에 배포하는 것"
@@ -281,6 +298,7 @@
     "id": 18,
     "word": "딜리버리",
     "englishWord": "Delivery",
+    "replacementWord": "기한 내 전달",
     "initialConsonant": "ㄷ",
     "meanings": [
       "약속된 결과물을 기한 내에 전달하는 것"
@@ -292,12 +310,13 @@
       "딜리바리",
       "디리바리"
     ],
-    "examples": "우리가 기한 내에 결과물을 성공적으로 딜리버리하는 것이 가장 중요합니다."
+    "examples": "우리가 결과물을 성공적으로 딜리버리하는 것이 가장 중요합니다."
   },
   {
     "id": 19,
     "word": "딥다이브",
     "englishWord": "Deep Dive",
+    "replacementWord": "깊게 살펴보기",
     "initialConsonant": "ㄷ",
     "meanings": [
       "특정 문제나 안건에 대해 깊고 심도 있게 분석하고 논의하는 것"
@@ -315,6 +334,7 @@
     "id": 20,
     "word": "런웨이",
     "englishWord": "Runway",
+    "replacementWord": "버틸 수 있는 기간",
     "initialConsonant": "ㄹ",
     "meanings": [
       "현재 보유 자금으로 회사가 운영될 수 있는 예상 기간"
@@ -332,6 +352,7 @@
     "id": 21,
     "word": "런앤비큐리어스",
     "englishWord": "Learn and Be Curious",
+    "replacementWord": "계속 배우려는 태도",
     "initialConsonant": "ㄹ",
     "meanings": [
       "항상 새로운 것을 배우고 호기심을 가지는 주도적 태도"
@@ -343,12 +364,13 @@
       "렁앤비큐리어스",
       "란앤비큐리어스"
     ],
-    "examples": "새로운 SwiftData 프레임워크를 먼저 공부해 적용하는 런앤비큐리어스 자세가 필요합니다."
+    "examples": "새로운 SwiftData 프레임워크를 먼저 공부해 적용하는 런앤비큐리어스가 필요합니다."
   },
   {
     "id": 22,
     "word": "런치드",
     "englishWord": "Launched",
+    "replacementWord": "출시된 상태",
     "initialConsonant": "ㄹ",
     "meanings": [
       "제품이나 기능이 성공적으로 시장에 출시된 상태"
@@ -366,6 +388,7 @@
     "id": 23,
     "word": "런칭",
     "englishWord": "Launching",
+    "replacementWord": "출시",
     "initialConsonant": "ㄹ",
     "meanings": [
       "제품이나 서비스를 공식적으로 시장에 출시하는 것"
@@ -383,6 +406,7 @@
     "id": 24,
     "word": "레거시",
     "englishWord": "Legacy",
+    "replacementWord": "오래된 기존 코드",
     "initialConsonant": "ㄹ",
     "meanings": [
       "오래되어 현재 기술 스택과 맞지 않는 기존 시스템이나 코드"
@@ -398,6 +422,7 @@
     "id": 25,
     "word": "레슨런",
     "englishWord": "Lessons Learned",
+    "replacementWord": "배운 점",
     "initialConsonant": "ㄹ",
     "meanings": [
       "일하면서 배운 점"
@@ -415,6 +440,7 @@
     "id": 26,
     "word": "레퍼럴",
     "englishWord": "Referral",
+    "replacementWord": "지인 추천",
     "initialConsonant": "ㄹ",
     "meanings": [
       "현 직원이 지인을 채용 후보자로 추천하는 제도"
@@ -432,6 +458,7 @@
     "id": 27,
     "word": "레퍼런스 체크",
     "englishWord": "Reference Check",
+    "replacementWord": "평판 확인",
     "initialConsonant": "ㄹ",
     "meanings": [
       "채용 확정 전 지원자의 전 직장 동료나 상사에게 평판을 확인하는 절차"
@@ -449,6 +476,7 @@
     "id": 28,
     "word": "로깅",
     "englishWord": "Logging",
+    "replacementWord": "기록 남기기",
     "initialConsonant": "ㄹ",
     "meanings": [
       "시스템의 동작과 이벤트를 기록하는 것"
@@ -466,6 +494,7 @@
     "id": 29,
     "word": "로드맵",
     "englishWord": "Roadmap",
+    "replacementWord": "앞으로의 계획",
     "initialConsonant": "ㄹ",
     "meanings": [
       "제품이나 프로젝트의 장기 계획을 시각화한 문서"
@@ -483,6 +512,7 @@
     "id": 30,
     "word": "로스펙티드",
     "englishWord": "Prospect",
+    "replacementWord": "가능성 있는 고객",
     "initialConsonant": "ㄹ",
     "meanings": [
       "잠재력이 높고 미래 가치가 기대되는 타겟 고객이나 비즈니스 대상"
@@ -500,6 +530,7 @@
     "id": 31,
     "word": "롤백",
     "englishWord": "Rollback",
+    "replacementWord": "이전 상태로 되돌리기",
     "initialConsonant": "ㄹ",
     "meanings": [
       "배포 후 문제 발생 시 이전 버전으로 복구하는 것"
@@ -517,6 +548,7 @@
     "id": 32,
     "word": "리모트 워크",
     "englishWord": "Remote Work",
+    "replacementWord": "원격 근무",
     "initialConsonant": "ㄹ",
     "meanings": [
       "사무실에 출근하지 않고 원격으로 근무하는 방식"
@@ -530,6 +562,7 @@
     "id": 33,
     "word": "리뷰",
     "englishWord": "Review",
+    "replacementWord": "검토",
     "initialConsonant": "ㄹ",
     "meanings": [
       "결과물에 대한 검토 및 피드백"
@@ -543,6 +576,7 @@
     "id": 34,
     "word": "리파인먼트",
     "englishWord": "Refinement",
+    "replacementWord": "요구사항 다듬기",
     "initialConsonant": "ㄹ",
     "meanings": [
       "백로그 아이템을 구체화하고 다듬는 과정"
@@ -560,6 +594,7 @@
     "id": 35,
     "word": "리팩토링",
     "englishWord": "Refactoring",
+    "replacementWord": "코드 구조 개선",
     "initialConsonant": "ㄹ",
     "meanings": [
       "외부 동작은 변경하지 않고 내부 코드 구조를 개선하는 작업"
@@ -577,6 +612,7 @@
     "id": 36,
     "word": "리텐션",
     "englishWord": "Retention",
+    "replacementWord": "사용자가 계속 쓰는 비율",
     "initialConsonant": "ㄹ",
     "meanings": [
       "사용자 유지율",
@@ -595,6 +631,7 @@
     "id": 37,
     "word": "리텐션 오퍼",
     "englishWord": "Retention Offer",
+    "replacementWord": "남아 달라는 제안",
     "initialConsonant": "ㄹ",
     "meanings": [
       "퇴사 의사를 밝힌 직원의 잔류를 유도하기 위해 급여 인상, 직급 조정, 복지 추가 등을 제안하는 것"
@@ -612,6 +649,7 @@
     "id": 38,
     "word": "릴리즈",
     "englishWord": "Release",
+    "replacementWord": "정식 공개",
     "initialConsonant": "ㄹ",
     "meanings": [
       "새 버전의 소프트웨어를 운영 환경에 공식 출시하는 것"
@@ -627,6 +665,7 @@
     "id": 39,
     "word": "마일스톤",
     "englishWord": "Milestone",
+    "replacementWord": "중요한 목표",
     "initialConsonant": "ㅁ",
     "meanings": [
       "프로젝트 진행 과정에서 특기할 만한 사건",
@@ -645,6 +684,7 @@
     "id": 40,
     "word": "매니징",
     "englishWord": "Managing",
+    "replacementWord": "팀 관리",
     "initialConsonant": "ㅁ",
     "meanings": [
       "팀원을 관리하고 성장을 지원하는 리더십 활동"
@@ -662,6 +702,7 @@
     "id": 41,
     "word": "모니터링",
     "englishWord": "Monitoring",
+    "replacementWord": "상태 확인",
     "initialConsonant": "ㅁ",
     "meanings": [
       "서비스 상태를 지속적으로 관찰하고 이상 징후를 감지하는 활동"
@@ -679,6 +720,7 @@
     "id": 42,
     "word": "문샷",
     "englishWord": "Moonshot",
+    "replacementWord": "크고 과감한 목표",
     "initialConsonant": "ㅁ",
     "meanings": [
       "달 탐사처럼 극도로 야심차고 현실적 제약을 뛰어넘는 혁신적인 목표 설정 방식"
@@ -696,6 +738,7 @@
     "id": 43,
     "word": "바이브코딩",
     "englishWord": "Vibe Coding",
+    "replacementWord": "AI와 함께 코딩",
     "initialConsonant": "ㅂ",
     "meanings": [
       "AI 도구에 의도와 방향을 전달하고 생성된 코드를 검토·수정하는 새로운 개발 방식"
@@ -713,6 +756,7 @@
     "id": 44,
     "word": "바텀업",
     "englishWord": "Bottom-up",
+    "replacementWord": "실무진 의견을 올리는 방식",
     "initialConsonant": "ㅂ",
     "meanings": [
       "실무진의 의견과 인사이트를 기반으로 의사결정을 위로 올려가는 방식"
@@ -730,6 +774,7 @@
     "id": 45,
     "word": "백본",
     "englishWord": "Backbone",
+    "replacementWord": "핵심 기반",
     "initialConsonant": "ㅂ",
     "meanings": [
       "전체 시스템이나 네트워크 아키텍처의 중심을 이루는 가장 핵심적인 하부 구조"
@@ -747,6 +792,7 @@
     "id": 46,
     "word": "백로그",
     "englishWord": "Backlog",
+    "replacementWord": "해야 할 일 목록",
     "initialConsonant": "ㅂ",
     "meanings": [
       "우선순위가 정해진 작업 목록",
@@ -765,6 +811,7 @@
     "id": 47,
     "word": "백로그 그루밍",
     "englishWord": "Backlog Grooming",
+    "replacementWord": "해야 할 일 목록 정리 회의",
     "initialConsonant": "ㅂ",
     "meanings": [
       "백로그(미완료 작업 목록)를 정기적으로 검토·정제·우선순위 재조정하는 회의"
@@ -782,6 +829,7 @@
     "id": 48,
     "word": "밸리데이션",
     "englishWord": "Validation",
+    "replacementWord": "확인과 검증",
     "initialConsonant": "ㅂ",
     "meanings": [
       "사용자 입력값이나 가설, 데이터 모델 구조가 비즈니스 규칙에 유효한지 검증하는 과정"
@@ -799,6 +847,7 @@
     "id": 49,
     "word": "밸류에이션",
     "englishWord": "Valuation",
+    "replacementWord": "회사 가치 평가",
     "initialConsonant": "ㅂ",
     "meanings": [
       "기업의 경제적 가치를 산정하는 평가 과정 또는 그 결과값"
@@ -816,6 +865,7 @@
     "id": 50,
     "word": "밸류 프롭",
     "englishWord": "Value Proposition",
+    "replacementWord": "고객에게 주는 핵심 가치",
     "initialConsonant": "ㅂ",
     "meanings": [
       "고객에게 제공하는 독자적인 가치 제안",
@@ -834,6 +884,7 @@
     "id": 51,
     "word": "번레이트",
     "englishWord": "Burn Rate",
+    "replacementWord": "매달 쓰는 자금 소진 속도",
     "initialConsonant": "ㅂ",
     "meanings": [
       "회사가 마케팅이나 개발비로 지출하는 월별 자금 소진 속도"
@@ -851,6 +902,7 @@
     "id": 52,
     "word": "번아웃",
     "englishWord": "Burnout",
+    "replacementWord": "업무로 지친 상태",
     "initialConsonant": "ㅂ",
     "meanings": [
       "과도한 업무·스트레스로 인해 신체적·정서적·정신적으로 극도로 소진된 상태"
@@ -868,6 +920,7 @@
     "id": 53,
     "word": "버그픽스",
     "englishWord": "Bugfix",
+    "replacementWord": "오류 수정",
     "initialConsonant": "ㅂ",
     "meanings": [
       "소프트웨어의 오류를 찾아서 수정하는 것"
@@ -885,6 +938,7 @@
     "id": 54,
     "word": "보컬리",
     "englishWord": "Vocally",
+    "replacementWord": "분명하게 말하는 태도",
     "initialConsonant": "ㅂ",
     "meanings": [
       "의견이나 피드백, 문제점을 주저하지 않고 말이나 목소리로 강하게 표현하는 태도"
@@ -900,8 +954,9 @@
   },
   {
     "id": 55,
-    "word": "부러트리다",
+    "word": "브레이크",
     "englishWord": "Break",
+    "replacementWord": "확실히 결론내기",
     "initialConsonant": "ㅂ",
     "meanings": [
       "협상이나 복잡한 논의에서 확실하게 결판을 내는 것",
@@ -914,12 +969,13 @@
       "보라트리다",
       "보러트리더"
     ],
-    "examples": "검색 정규화 텍스트 치환 로직을 어디서 처리할지 이번 워킹세션에서 확실히 부러트립시다."
+    "examples": "검색 정규화 텍스트 치환 로직을 어디서 처리할지 이번 워킹세션에서 브레이크합시다."
   },
   {
     "id": 56,
     "word": "브레이크다운",
     "englishWord": "Breakdown",
+    "replacementWord": "작게 나누기",
     "initialConsonant": "ㅂ",
     "meanings": [
       "복잡한 요구사항이나 거창한 큰 프로젝트를 세부 업무 항목으로 쪼개어 분석하는 것"
@@ -937,6 +993,7 @@
     "id": 57,
     "word": "비이피",
     "englishWord": "BEP",
+    "replacementWord": "손익이 같아지는 지점",
     "initialConsonant": "ㅂ",
     "meanings": [
       "손익분기점",
@@ -951,6 +1008,7 @@
     "id": 58,
     "word": "사이닝 보너스",
     "englishWord": "Signing Bonus",
+    "replacementWord": "입사 보너스",
     "initialConsonant": "ㅅ",
     "meanings": [
       "입사 계약 체결 시 우수 인재 유인을 위해 지급하는 일회성 보너스"
@@ -968,6 +1026,7 @@
     "id": 59,
     "word": "셀프 크리틱",
     "englishWord": "Self-Criticism",
+    "replacementWord": "스스로 냉정하게 검토하기",
     "initialConsonant": "ㅅ",
     "meanings": [
       "자신의 결과물이나 코드 품질에 대해 안주하지 않고 객관적이고 냉정하게 되돌아보며 반성하는 태도"
@@ -985,6 +1044,7 @@
     "id": 60,
     "word": "소팅 필터",
     "englishWord": "Sorting Filter",
+    "replacementWord": "정렬 기능",
     "initialConsonant": "ㅅ",
     "meanings": [
       "단어 리스트를 가나다순, 최신순, 혹은 조회수순 등으로 정렬해 주는 정렬 기능"
@@ -1002,6 +1062,7 @@
     "id": 61,
     "word": "소프트런칭",
     "englishWord": "Soft Launch",
+    "replacementWord": "일부 사용자에게 먼저 공개하기",
     "initialConsonant": "ㅅ",
     "meanings": [
       "제한된 일부 유저에게만 제품을 먼저 출시하여 시스템 안정성과 반응을 확인하고 개선하는 단계"
@@ -1019,6 +1080,7 @@
     "id": 62,
     "word": "스케일업",
     "englishWord": "Scale-up",
+    "replacementWord": "규모 키우기",
     "initialConsonant": "ㅅ",
     "meanings": [
       "비즈니스의 규모를 확장하거나 시스템의 처리 용량을 크게 키우는 것"
@@ -1036,6 +1098,7 @@
     "id": 63,
     "word": "스코프",
     "englishWord": "Scope",
+    "replacementWord": "작업 범위",
     "initialConsonant": "ㅅ",
     "meanings": [
       "프로젝트나 기능의 범위",
@@ -1050,6 +1113,7 @@
     "id": 64,
     "word": "스코핑",
     "englishWord": "Scoping",
+    "replacementWord": "작업 범위 정하기",
     "initialConsonant": "ㅅ",
     "meanings": [
       "프로젝트의 세부 범위를 정의하고 구현 한계선을 명확히 확정하는 활동"
@@ -1067,6 +1131,7 @@
     "id": 65,
     "word": "스토리 포인트",
     "englishWord": "Story Point",
+    "replacementWord": "일의 난이도 점수",
     "initialConsonant": "ㅅ",
     "meanings": [
       "업무의 소요 시간이 아닌, 복잡도와 불확실성을 상대적인 난이도 수치로 표현한 단위"
@@ -1084,6 +1149,7 @@
     "id": 66,
     "word": "스펙",
     "englishWord": "Spec",
+    "replacementWord": "구체적인 요구사항",
     "initialConsonant": "ㅅ",
     "meanings": [
       "제품이나 기능의 구체적인 사양, 명세 및 기술 요구사항 문서"
@@ -1099,6 +1165,7 @@
     "id": 67,
     "word": "스펙아웃",
     "englishWord": "Spec-out",
+    "replacementWord": "이번 범위에서 빼기",
     "initialConsonant": "ㅅ",
     "meanings": [
       "우선순위 조정에 따라 특정 기능이나 요소를 이번 개발 버전 범위에서 제외하는 결정"
@@ -1116,6 +1183,7 @@
     "id": 68,
     "word": "스프린트",
     "englishWord": "Sprint",
+    "replacementWord": "짧은 개발 기간",
     "initialConsonant": "ㅅ",
     "meanings": [
       "보통 1~2주 단위의 짧은 주기로 계획된 작업을 완료하고 검토하는 반복 개발 사이클"
@@ -1132,6 +1200,7 @@
     "id": 69,
     "word": "슬랙",
     "englishWord": "Slack",
+    "replacementWord": "업무 메신저",
     "initialConsonant": "ㅅ",
     "meanings": [
       "판교 IT 업계 전반에서 사용하는 공식 실시간 협업용 메신저"
@@ -1149,6 +1218,7 @@
     "id": 70,
     "word": "싱크업",
     "englishWord": "Sync-up",
+    "replacementWord": "상황 맞추기",
     "initialConsonant": "ㅅ",
     "meanings": [
       "진행 상황을 가볍게 공유하고 서로의 이해도와 방향성을 일치시키기 위한 짤막한 협의 미팅"
@@ -1166,6 +1236,7 @@
     "id": 71,
     "word": "아삽",
     "englishWord": "ASAP",
+    "replacementWord": "가능한 빠르게",
     "initialConsonant": "ㅇ",
     "meanings": [
       "가급적 빨리",
@@ -1184,6 +1255,7 @@
     "id": 72,
     "word": "아이데이션",
     "englishWord": "Ideation",
+    "replacementWord": "아이디어 내기",
     "initialConsonant": "ㅇ",
     "meanings": [
       "프로젝트나 새로운 기획을 시작할 때 팀원들이 모여 자유롭게 아이디어를 도출하고 구상하는 과정"
@@ -1201,6 +1273,7 @@
     "id": 73,
     "word": "애자일",
     "englishWord": "Agile",
+    "replacementWord": "유연",
     "initialConsonant": "ㅇ",
     "meanings": [
       "상황에 따라 고정된 기획에 얽매이지 않고 유연하고 빠르게 일하는 소프트웨어 개발 방법론"
@@ -1218,6 +1291,7 @@
     "id": 74,
     "word": "액션아이템",
     "englishWord": "Action Item",
+    "replacementWord": "해야 할 일",
     "initialConsonant": "ㅇ",
     "meanings": [
       "회의나 프로젝트에서 도출된, 담당자와 마감 기한이 명시된 구체적이고 명확한 실행 과제"
@@ -1235,6 +1309,7 @@
     "id": 75,
     "word": "얼라인",
     "englishWord": "Align",
+    "replacementWord": "방향 맞추기",
     "initialConsonant": "ㅇ",
     "meanings": [
       "의견이나 목표, 프로젝트 방향성을 서로 일치시키는 프로세스"
@@ -1252,6 +1327,7 @@
     "id": 76,
     "word": "얼터너티브",
     "englishWord": "Alternative",
+    "replacementWord": "대안",
     "initialConsonant": "ㅇ",
     "meanings": [
       "원안이 통과되지 않거나 반려될 경우를 대비해 준비해 두는 대안 및 플랜 B"
@@ -1269,6 +1345,7 @@
     "id": 77,
     "word": "어사인",
     "englishWord": "Assign",
+    "replacementWord": "담당자 지정",
     "initialConsonant": "ㅇ",
     "meanings": [
       "특정 업무나 역할을 실무 담당자에게 배정하고 지정하는 것"
@@ -1286,6 +1363,7 @@
     "id": 78,
     "word": "어레인지",
     "englishWord": "Arrange",
+    "replacementWord": "미리 준비",
     "initialConsonant": "ㅇ",
     "meanings": [
       "미팅룸을 예약하거나 특정 이벤트, 일정 조율 등을 미리 준비하고 세팅하는 것"
@@ -1303,6 +1381,7 @@
     "id": 79,
     "word": "어펜딕스",
     "englishWord": "Appendix",
+    "replacementWord": "참고 자료",
     "initialConsonant": "ㅇ",
     "meanings": [
       "기획서나 제품 명세서 본문 뒤에 추가되는 부록 자료나 참고 세부 데이터"
@@ -1320,6 +1399,7 @@
     "id": 80,
     "word": "어트리뷰션",
     "englishWord": "Attribution",
+    "replacementWord": "성과에 기여한 경로 분석",
     "initialConsonant": "ㅇ",
     "meanings": [
       "유저가 가입이나 앱 설치라는 목표 전환을 일으켰을 때, 어떤 마케팅 채널이 기여했는지 데이터로 역추적 분석하는 것"
@@ -1337,6 +1417,7 @@
     "id": 81,
     "word": "없어빌리티",
     "englishWord": "Eob-ability",
+    "replacementWord": "전문성 없어 보이는 말투",
     "initialConsonant": "ㅇ",
     "meanings": [
       "말하거나 행동할수록 오히려 전문성이 없어 보이게 만드는 언어적·행동적 특성"
@@ -1354,6 +1435,7 @@
     "id": 82,
     "word": "엑시트",
     "englishWord": "Exit",
+    "replacementWord": "정리하고 마무리",
     "initialConsonant": "ㅇ",
     "meanings": [
       "정리하고 마무리짓다",
@@ -1370,6 +1452,7 @@
     "id": 83,
     "word": "리더십 팀",
     "englishWord": "Leadership Team",
+    "replacementWord": "주요 의사결정자들",
     "initialConsonant": "ㄹ",
     "meanings": [
       "회사의 주요 의사결정을 내리는 핵심 리더십 임원진 집단"
@@ -1387,6 +1470,7 @@
     "id": 84,
     "word": "오퍼튜니티",
     "englishWord": "Opportunity",
+    "replacementWord": "좋은 기회",
     "initialConsonant": "ㅇ",
     "meanings": [
       "새로운 비즈니스나 프로젝트를 주도하여 성과를 낼 수 있는 시장 내 발전 가능성"
@@ -1402,6 +1486,7 @@
     "id": 85,
     "word": "오너십",
     "englishWord": "Ownership",
+    "replacementWord": "끝까지 책임지는 태도",
     "initialConsonant": "ㅇ",
     "meanings": [
       "업무나 프로젝트에 주인의식을 갖고 담당 과제를 끝까지 책임지는 태도"
@@ -1419,6 +1504,7 @@
     "id": 86,
     "word": "오사마리",
     "englishWord": "Osamari",
+    "replacementWord": "깔끔하게 정리",
     "initialConsonant": "ㅇ",
     "meanings": [
       "업무나 복잡하게 얽혀있던 상황을 깔끔하게 정리하고 마무리 짓는 것"
@@ -1436,6 +1522,7 @@
     "id": 87,
     "word": "오프라인",
     "englishWord": "Offline",
+    "replacementWord": "직접 만나 대면",
     "initialConsonant": "ㅇ",
     "meanings": [
       "온라인 메신저나 리모트 환경을 벗어나 직접 만나 대면하는 방식"
@@ -1453,6 +1540,7 @@
     "id": 88,
     "word": "오프사이트",
     "englishWord": "Offsite",
+    "replacementWord": "외부에서 하는 팀 워크숍",
     "initialConsonant": "ㅇ",
     "meanings": [
       "사무실 외부 일상적 업무 환경을 벗어나 진행하는 팀 빌딩 및 전략 워크숍"
@@ -1468,6 +1556,7 @@
     "id": 89,
     "word": "오피스 아워",
     "englishWord": "Office Hours",
+    "replacementWord": "질문할 수 있는 시간",
     "initialConsonant": "ㅇ",
     "meanings": [
       "리더나 시니어가 특정 시간을 열어두고 구성원이 자유롭게 찾아와 질문하거나 아이디어를 나누는 제도"
@@ -1483,6 +1572,7 @@
     "id": 90,
     "word": "온보딩",
     "englishWord": "Onboarding",
+    "replacementWord": "처음 적응 과정",
     "initialConsonant": "ㅇ",
     "meanings": [
       "신규 입사자가 조직 문화·업무·시스템에 빠르게 적응할 수 있도록 체계적으로 지원하는 과정",
@@ -1501,6 +1591,7 @@
     "id": 91,
     "word": "올라운더",
     "englishWord": "All-rounder",
+    "replacementWord": "여러 일을 잘하는 사람",
     "initialConsonant": "ㅇ",
     "meanings": [
       "디자인, 개발, 기획 등 여러 부서의 역할을 골고루 맡아 처리할 수 있는 다재다능한 사람"
@@ -1518,6 +1609,7 @@
     "id": 92,
     "word": "올핸즈",
     "englishWord": "All-hands",
+    "replacementWord": "전 직원 공유 회의",
     "initialConsonant": "ㅇ",
     "meanings": [
       "전 직원이 예외 없이 참여하여 주요 발표나 전사 긴급 안건을 공유하는 대형 미팅"
@@ -1535,6 +1627,7 @@
     "id": 93,
     "word": "와우 모멘트",
     "englishWord": "Wow Moment",
+    "replacementWord": "처음 크게 와닿는 순간",
     "initialConsonant": "ㅇ",
     "meanings": [
       "사용자가 서비스의 핵심 가치를 처음으로 경험하며 깊은 깨달음과 감동을 얻는 순간"
@@ -1552,6 +1645,7 @@
     "id": 94,
     "word": "워크 라이프 밸런스",
     "englishWord": "Work-Life Balance",
+    "replacementWord": "일과 삶의 균형",
     "initialConsonant": "ㅇ",
     "meanings": [
       "직업적 생활과 개인적 생활 사이의 건강하고 이상적인 균형"
@@ -1569,6 +1663,7 @@
     "id": 95,
     "word": "워킹세션",
     "englishWord": "Working Session",
+    "replacementWord": "같이 집중해서 작업하는 시간",
     "initialConsonant": "ㅇ",
     "meanings": [
       "단순 보고용 미팅이 아니라, 실무진이 모여 직접 노트북을 켜고 당면한 문제를 실시간으로 해결하는 집중 협의 시간"
@@ -1586,6 +1681,7 @@
     "id": 96,
     "word": "원온원",
     "englishWord": "One-on-One",
+    "replacementWord": "일대일 면담",
     "initialConsonant": "ㅇ",
     "meanings": [
       "리더와 팀원이 1:1로 만나 고충을 듣고 성장을 지원하는 정기적 면담 (1on1)"
@@ -1603,6 +1699,7 @@
     "id": 97,
     "word": "위클리",
     "englishWord": "Weekly",
+    "replacementWord": "주간 공유 회의",
     "initialConsonant": "ㅇ",
     "meanings": [
       "팀의 주간 성과를 공유하고 다음 주 계획의 우선순위를 논의하는 주간 정기 회의"
@@ -1618,6 +1715,7 @@
     "id": 98,
     "word": "인사이트",
     "englishWord": "Insight",
+    "replacementWord": "핵심 깨달음",
     "initialConsonant": "ㅇ",
     "meanings": [
       "단순한 텍스트 정보를 넘어 데이터나 경험 분석을 통해 도출된 본질적인 통찰"
@@ -1635,6 +1733,7 @@
     "id": 99,
     "word": "인시던트",
     "englishWord": "Incident",
+    "replacementWord": "장애 상황",
     "initialConsonant": "ㅇ",
     "meanings": [
       "서비스 운영 중 발생하는 장애 또는 시스템 마비 등의 심각한 문제 상황"
@@ -1652,6 +1751,7 @@
     "id": 100,
     "word": "인비테이션",
     "englishWord": "Invitation",
+    "replacementWord": "초대",
     "initialConsonant": "ㅇ",
     "meanings": [
       "구글 캘린더 미팅이나 협업 채널 초대를 위해 공식 발송하는 이메일 초청장"
@@ -1669,6 +1769,7 @@
     "id": 101,
     "word": "이슈",
     "englishWord": "Issue",
+    "replacementWord": "문제",
     "initialConsonant": "ㅇ",
     "meanings": [
       "업무 진행 과정에서 해결해야 하는 문제나 특정한 돌발 사건"
@@ -1682,6 +1783,7 @@
     "id": 102,
     "word": "이슈 라이징",
     "englishWord": "Issue Raising",
+    "replacementWord": "문제 제기",
     "initialConsonant": "ㅇ",
     "meanings": [
       "문제를 공론화하거나 상위에 보고하는 행위"
@@ -1699,6 +1801,7 @@
     "id": 103,
     "word": "이즈어빌리티",
     "englishWord": "Is-ability",
+    "replacementWord": "전문가처럼 보이게 하는 말투",
     "initialConsonant": "ㅇ",
     "meanings": [
       "실력·경력과 무관하게 전문가처럼 보이게 만드는 언어적·행동적 능력의 총합"
@@ -1716,6 +1819,7 @@
     "id": 104,
     "word": "지라",
     "englishWord": "Jira",
+    "replacementWord": "업무 관리 도구",
     "initialConsonant": "ㅈ",
     "meanings": [
       "프로젝트와 업무 티켓 진척도를 트래킹하고 공유하는 아틀라시안의 협업 툴"
@@ -1729,6 +1833,7 @@
     "id": 105,
     "word": "제로 베이스",
     "englishWord": "Zero-Base",
+    "replacementWord": "처음부터 다시 검토",
     "initialConsonant": "ㅈ",
     "meanings": [
       "기존 가정이나 관성을 완전히 배제하고 원점 백지상태에서 다시 검토하는 접근법"
@@ -1746,6 +1851,7 @@
     "id": 106,
     "word": "카운터오퍼",
     "englishWord": "Counter Offer",
+    "replacementWord": "남아 달라는 역제안",
     "initialConsonant": "ㅋ",
     "meanings": [
       "퇴사 의사를 밝힌 직원을 잔류시키기 위해 현 회사에서 연봉 인상, 직급 조정 등을 역제안하는 것"
@@ -1763,6 +1869,7 @@
     "id": 107,
     "word": "캐파시티",
     "englishWord": "Capacity",
+    "replacementWord": "소화할 수 있는 업무량",
     "initialConsonant": "ㅋ",
     "meanings": [
       "개인이나 팀이 특정 스프린트 기간 내에 최대로 소화해 낼 수 있는 업무 생산 처리 능력의 한계치"
@@ -1778,6 +1885,7 @@
     "id": 108,
     "word": "코호트 애널리시스",
     "englishWord": "Cohort Analysis",
+    "replacementWord": "같은 시기에 들어온 사용자 분석",
     "initialConsonant": "ㅋ",
     "meanings": [
       "동일한 기간에 서비스를 시작한 사용자 집단(코호트)의 시간에 따른 행동 변화를 추적 분석하는 기법"
@@ -1795,6 +1903,7 @@
     "id": 109,
     "word": "클라우드 컴퓨팅",
     "englishWord": "Cloud Computing",
+    "replacementWord": "인터넷으로 빌려 쓰는 서버 환경",
     "initialConsonant": "ㅋ",
     "meanings": [
       "자체 서버 장비 없이 인터넷망을 통해 가상 창고 인프라와 데이터베이스 시스템을 빌려 쓰는 기술 스택"
@@ -1812,6 +1921,7 @@
     "id": 110,
     "word": "킥오프",
     "englishWord": "Kick-off",
+    "replacementWord": "시작 회의",
     "initialConsonant": "ㅋ",
     "meanings": [
       "프로젝트의 공식 시작을 알리는 개시 미팅",
@@ -1830,6 +1940,7 @@
     "id": 111,
     "word": "커뮤니케이션",
     "englishWord": "Communication",
+    "replacementWord": "소통",
     "initialConsonant": "ㅋ",
     "meanings": [
       "조직 구성원 간의 소통 및 의견 조율 프로세스"
@@ -1847,6 +1958,7 @@
     "id": 112,
     "word": "커스토머 옵세션",
     "englishWord": "Customer Obsession",
+    "replacementWord": "고객을 최우선으로 생각하는 태도",
     "initialConsonant": "ㅋ",
     "meanings": [
       "고객의 페인 포인트와 목소리에 집요하게 몰입하고 우선시하는 태도"
@@ -1864,6 +1976,7 @@
     "id": 113,
     "word": "타임라인",
     "englishWord": "Timeline",
+    "replacementWord": "일정표",
     "initialConsonant": "ㅌ",
     "meanings": [
       "PROJ 단계별 예상 소요 시간과 마감 기한을 시각화한 작업 일정표"
@@ -1881,6 +1994,7 @@
     "id": 114,
     "word": "타임박싱",
     "englishWord": "Time-Boxing",
+    "replacementWord": "정해진 시간 안에 끝내기",
     "initialConsonant": "ㅌ",
     "meanings": [
       "작업에 고정된 시간을 배분하여 그 타임박스 안에서 무조건 완료하도록 하는 시간 관리 기법"
@@ -1898,6 +2012,7 @@
     "id": 115,
     "word": "타운 홀 미팅",
     "englishWord": "Town Hall Meeting",
+    "replacementWord": "전사 소통 회의",
     "initialConsonant": "ㅌ",
     "meanings": [
       "전 직원이 참여하는 경영진 주도의 공개 소통 미팅",
@@ -1916,6 +2031,7 @@
     "id": 116,
     "word": "탑다운",
     "englishWord": "Top-down",
+    "replacementWord": "위에서 정해 내려오는 방식",
     "initialConsonant": "ㅌ",
     "meanings": [
       "경영진이나 상위 리더십에서 의사결정을 내려 하위 직원으로 하향식으로 지시하는 방식 구조"
@@ -1933,6 +2049,7 @@
     "id": 117,
     "word": "탭핑",
     "englishWord": "Tapping",
+    "replacementWord": "미리 가볍게 확인",
     "initialConsonant": "ㅌ",
     "meanings": [
       "공식적인 협의 미팅 발제 전에 상대방 슬랙으로 확인 질문을 보내 가볍게 반응을 떠보는 행위"
@@ -1950,6 +2067,7 @@
     "id": 118,
     "word": "테이크어웨이",
     "englishWord": "Takeaway",
+    "replacementWord": "꼭 기억할 핵심 내용",
     "initialConsonant": "ㅌ",
     "meanings": [
       "회의나 발표 세션이 끝난 뒤 실무진이 반드시 머릿속에 기억하고 가져가야 할 핵심 요점"
@@ -1965,6 +2083,7 @@
     "id": 119,
     "word": "티켓",
     "englishWord": "Ticket",
+    "replacementWord": "작업 항목",
     "initialConsonant": "ㅌ",
     "meanings": [
       "지라 등의 협업 툴에서 관리하는 가장 최소 단위의 개별 업무 항목"
@@ -1982,6 +2101,7 @@
     "id": 120,
     "word": "트랙션",
     "englishWord": "Traction",
+    "replacementWord": "시장 반응",
     "initialConsonant": "ㅌ",
     "meanings": [
       "스타트업이 시장에서 실제 유저 수 증가, 매출 성장 등으로 수요를 얻고 있다는 정량적 견인력 데이터 지표"
@@ -1999,6 +2119,7 @@
     "id": 121,
     "word": "트래킹",
     "englishWord": "Tracking",
+    "replacementWord": "계속 확인",
     "initialConsonant": "ㅌ",
     "meanings": [
       "핵심 KPI 성과 지표나 데이터 로그의 수치 변화를 지속적으로 추적하고 관찰하는 것"
@@ -2016,6 +2137,7 @@
     "id": 122,
     "word": "퍼포먼스",
     "englishWord": "Performance",
+    "replacementWord": "성과",
     "initialConsonant": "ㅍ",
     "meanings": [
       "개인이나 팀이 달성한 정량적인 업무 성과",
@@ -2034,6 +2156,7 @@
     "id": 123,
     "word": "팔로업",
     "englishWord": "Follow-up",
+    "replacementWord": "이어서 확인",
     "initialConsonant": "ㅍ",
     "meanings": [
       "이전 회의에서 도출된 액션아이템이나 작업 진척 상황을 사후에 핑을 보내 지속해서 연속적으로 챙기는 활동"
@@ -2051,6 +2174,7 @@
     "id": 124,
     "word": "퍼널",
     "englishWord": "Funnel",
+    "replacementWord": "사용자 여정 단계",
     "initialConsonant": "ㅍ",
     "meanings": [
       "사용자가 특정 최종 목표(구매, 가입, 검색 완료)에 도달하기까지 거치는 단계별 깔대기 모양의 경로와 이탈률"
@@ -2068,6 +2192,7 @@
     "id": 125,
     "word": "페르소나",
     "englishWord": "Persona",
+    "replacementWord": "가상의 대표 사용자",
     "initialConsonant": "ㅍ",
     "meanings": [
       "우리 앱 서비스를 이용할 이상적인 타겟 사용자를 가상으로 구체화한 인물 모델"
@@ -2085,6 +2210,7 @@
     "id": 126,
     "word": "페인 포인트",
     "englishWord": "Pain Point",
+    "replacementWord": "불편한 지점",
     "initialConsonant": "ㅍ",
     "meanings": [
       "사용자가 기존 시스템 환경에서 겪는 치명적인 불편함이나 해결되지 않은 고통스러운 문제"
@@ -2102,6 +2228,7 @@
     "id": 127,
     "word": "펜딩",
     "englishWord": "Pending",
+    "replacementWord": "잠시 보류",
     "initialConsonant": "ㅍ",
     "meanings": [
       "의사결정이나 프로젝트 안건 실행을 최종 확정 짓지 못하고 잠시 보류해 두는 것"
@@ -2119,6 +2246,7 @@
     "id": 128,
     "word": "포지셔닝",
     "englishWord": "Positioning",
+    "replacementWord": "시장에서의 위치 잡기",
     "initialConsonant": "ㅍ",
     "meanings": [
       "경쟁사 제품 대비 우리 서비스가 시장 내에서 차지할 독자적인 틈새 위치와 강점을 설정하는 전략"
@@ -2136,6 +2264,7 @@
     "id": 129,
     "word": "피버팅",
     "englishWord": "Pivoting",
+    "replacementWord": "방향 바꾸기",
     "initialConsonant": "ㅍ",
     "meanings": [
       "시장 검증 데이터 결과를 바탕으로 기존 비즈니스 모델이나 제품 방향성을 전략적으로 원점 근본 전환하는 것"
@@ -2153,6 +2282,7 @@
     "id": 130,
     "word": "피처링",
     "englishWord": "Featuring",
+    "replacementWord": "일부 참여",
     "initialConsonant": "ㅍ",
     "meanings": [
       "내가 메인 담당은 아니지만 다른 팀원의 지라 티켓 과제 일부에 참여하여 코딩이나 아이디어를 기여하는 행위"
@@ -2170,6 +2300,7 @@
     "id": 131,
     "word": "픽스",
     "englishWord": "Fix",
+    "replacementWord": "확정",
     "initialConsonant": "ㅍ",
     "meanings": [
       "복잡한 기획 요구사항 사양이나 변수명 네이밍 내용, 방향 등을 더 고치지 않고 최종 확정 짓는 것"
@@ -2184,6 +2315,7 @@
     "id": 132,
     "word": "핑",
     "englishWord": "Ping",
+    "replacementWord": "짧게 연락",
     "initialConsonant": "ㅍ",
     "meanings": [
       "슬랙 메신저로 긴 질문 대신 짧은 확인이나 리마인드를 위해 가볍게 연락을 취하는 행위"
@@ -2199,6 +2331,7 @@
     "id": 133,
     "word": "핑퐁",
     "englishWord": "Ping Pong",
+    "replacementWord": "서로 책임을 넘기는 상황",
     "initialConsonant": "ㅍ",
     "meanings": [
       "업무나 장애 책임 R&R이 모호하여 관계자 사이에서 결판 없이 계속 공을 넘기듯 의견이 오가는 현상"
@@ -2216,6 +2349,7 @@
     "id": 134,
     "word": "하드런칭",
     "englishWord": "Hard Launch",
+    "replacementWord": "전체 공개 출시",
     "initialConsonant": "ㅎ",
     "meanings": [
       "소프트런칭 단계를 거쳐 시스템 안정성을 확인한 후, 전체 불특정 다수 대상을 타겟팅하여 대대적으로 정식 출시하는 것"
@@ -2233,6 +2367,7 @@
     "id": 135,
     "word": "하이브리드",
     "englishWord": "Hybrid",
+    "replacementWord": "출근과 원격을 섞은 방식",
     "initialConsonant": "ㅎ",
     "meanings": [
       "사무실 출근과 집에서의 원격 리모트 근무 방식을 유연하게 요일별로 혼합해 운영하는 근무 형태"
@@ -2246,6 +2381,7 @@
     "id": 136,
     "word": "핫픽스",
     "englishWord": "Hotfix",
+    "replacementWord": "긴급 수정",
     "initialConsonant": "ㅎ",
     "meanings": [
       "운영 중인 서비스에서 심각한 버그 인시던트 발생 시 긴급하게 즉시 수정하여 긴급 배포하는 패치"
@@ -2263,6 +2399,7 @@
     "id": 137,
     "word": "허들",
     "englishWord": "Huddle",
+    "replacementWord": "즉석 통화",
     "initialConsonant": "ㅎ",
     "meanings": [
       "Slack에서 제공하는 즉석 음성·화상 통화 기능"
@@ -2280,6 +2417,7 @@
     "id": 138,
     "word": "헤드카운트",
     "englishWord": "Headcount",
+    "replacementWord": "인원수",
     "initialConsonant": "ㅎ",
     "meanings": [
       "조직 내 직원 수를 나타내는 지표",
@@ -2298,6 +2436,7 @@
     "id": 139,
     "word": "허슬하다",
     "englishWord": "Hustle",
+    "replacementWord": "몰입해서 밀어붙이기",
     "initialConsonant": "ㅎ",
     "meanings": [
       "주어진 데드라인 기한 내에 결과물 딜리버리를 위해 열정적이고 공격적으로 빡세게 몰입해 일하는 태도"
@@ -2315,10 +2454,11 @@
     "id": 140,
     "word": "회고미팅",
     "englishWord": "Retrospective Meeting",
+    "replacementWord": "돌아보고 배운 점을 나누는 회의",
+    "initialConsonant": "ㅎ",
     "meanings": [
       "일정 주기 스프린트나 프로젝트 배포 마일스톤 마다 모여 배운 점(레슨런)과 아쉬운 점을 공유하는 회의"
     ],
-    "initialConsonant": "ㅎ",
     "aliases": [
       "회구미팅",
       "회고미티",

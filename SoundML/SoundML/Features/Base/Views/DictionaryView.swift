@@ -9,10 +9,15 @@ import SwiftUI
 import SwiftData
 
 struct PangyoTerm: Identifiable, Hashable {
-    let id = UUID()
+    let id: Int
     let term: String
     let engTerm: String
-    let definition: String
+    let definitions: [String]
+    let example: String
+
+    var definition: String {
+        definitions.first ?? ""
+    }
 }
 
 struct DictionaryView: View {
@@ -22,20 +27,28 @@ struct DictionaryView: View {
     @State private var serchTerm: String = ""
     @State private var selectedTermData: PangyoTerm? = nil
     
-    let pangyoDatabase: [PangyoTerm] = [
-        PangyoTerm(term: "씨레벨", engTerm: "C-Level", definition: "기업의 최고 경영진. 전략적인 의사결정을 내리고 기업의 방향성을 정하는 중요한 역할"),
-        PangyoTerm(term: "아삽", engTerm: "As Soon As Possible", definition: "가능한 한 빨리 업무를 처리해야 하는 상황에서 사용"),
-        PangyoTerm(term: "얼라인", engTerm: "Align", definition: "목표나 전략을 일치시키는 것"),
-        PangyoTerm(term: "듀데잇", engTerm: "Due Date", definition: "특정 작업이나 프로젝트의 완료 기한"),
-        PangyoTerm(term: "애자일", engTerm: "Agile", definition: "상황에 따라 유연하고 빠르게 일하는 방식"),
-        PangyoTerm(term: "린", engTerm: "Lean", definition: "낭비를 최소화하고 효율성을 극대화해서 빠르게 일하는 방식"),
-        PangyoTerm(term: "컨펌", engTerm: "Confirm", definition: "확인하거나 승인하는 과정")
-    ]
+    private var pangyoDatabase: [PangyoTerm] {
+        let words = PangyoDataManager.shared.pangyoWords.isEmpty
+            ? DefaultPangyoWords.words
+            : PangyoDataManager.shared.pangyoWords
+
+        return words.map { word in
+            PangyoTerm(
+                id: word.id,
+                term: word.word,
+                engTerm: word.englishWord,
+                definitions: word.meanings,
+                example: word.examples
+            )
+        }
+    }
     
     var filteredResults: [PangyoTerm] {
-        pangyoDatabase.filter { data in
-            let matchKorean = data.term.contains(serchTerm)
-            let matchEnglish = data.engTerm.localizedCaseInsensitiveContains(serchTerm)
+        let query = serchTerm.trimmingCharacters(in: .whitespacesAndNewlines)
+
+        return pangyoDatabase.filter { data in
+            let matchKorean = data.term.contains(query)
+            let matchEnglish = data.engTerm.localizedCaseInsensitiveContains(query)
             return matchKorean || matchEnglish
         }
     }
@@ -174,7 +187,7 @@ struct DictionaryView: View {
 
         try? SearchHistoryStore.save(
             query: query.isEmpty ? data.term : query,
-            matchedTermID: data.term,
+            matchedTermID: String(data.id),
             displayTerm: data.term,
             in: modelContext
         )
