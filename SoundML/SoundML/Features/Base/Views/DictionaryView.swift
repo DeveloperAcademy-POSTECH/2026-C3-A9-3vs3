@@ -92,38 +92,12 @@ struct DictionaryView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(Color("BG#2"))
                 
-                ScrollView(.vertical, showsIndicators: false) {
-                    if serchTerm.isEmpty {
-                        LazyVStack(alignment: .leading, spacing: 0) {
-                            ForEach(pangyoDatabase) { (data: PangyoTerm) in
-                                NavigationLink(destination: DefinitionView(data: data)) {
-                                    SearchResults(term: data.term, engTerm: data.engTerm, definition: data.definition)
-                                }
-                                .simultaneousGesture(
-                                    TapGesture().onEnded {
-                                        saveSearchHistory(for: data)
-                                    }
-                                )
-                                .buttonStyle(.plain)
-                            }
-                        }
-                        .padding(.vertical, 12)
-                        .padding(.horizontal, 24)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .transition(.opacity)
-                    }
-                    
-                    if !serchTerm.isEmpty {
-                        LazyVStack(alignment: .leading, spacing: 0) {
-                            if filteredResults.isEmpty {
-                                Text("'\(serchTerm)'에 대한 검색 결과가 없습니다.")
-                                    .pretendard(.medium, size: 16)
-                                    .foregroundStyle(Color("Gray#1"))
-                                    .padding(.top, 40)
-                                    .frame(maxWidth: .infinity, alignment: .center)
-                            } else {
-                                ForEach(filteredResults) { (data: PangyoTerm) in
-                                    NavigationLink(destination: destinationView(for: data)) {
+                ZStack(alignment: .top) {
+                    ScrollView(.vertical, showsIndicators: false) {
+                        if serchTerm.isEmpty {
+                            LazyVStack(alignment: .leading, spacing: 0) {
+                                ForEach(pangyoDatabase) { (data: PangyoTerm) in
+                                    NavigationLink(destination: DefinitionView(data: data)) {
                                         SearchResults(term: data.term, engTerm: data.engTerm, definition: data.definition)
                                     }
                                     .simultaneousGesture(
@@ -134,13 +108,48 @@ struct DictionaryView: View {
                                     .buttonStyle(.plain)
                                 }
                             }
+                            .padding(.vertical, 12)
+                            .padding(.horizontal, 24)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .transition(.opacity)
                         }
-                        .padding(.horizontal, 24)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .transition(.opacity)
+                        
+                        if !serchTerm.isEmpty {
+                            LazyVStack(alignment: .leading, spacing: 0) {
+                                if filteredResults.isEmpty {
+                                    Text("'\(serchTerm)'에 대한 검색 결과가 없습니다.")
+                                        .pretendard(.medium, size: 16)
+                                        .foregroundStyle(Color("Gray#1"))
+                                        .padding(.top, 40)
+                                        .frame(maxWidth: .infinity, alignment: .center)
+                                } else {
+                                    ForEach(filteredResults) { (data: PangyoTerm) in
+                                        NavigationLink(destination: destinationView(for: data)) {
+                                            SearchResults(term: data.term, engTerm: data.engTerm, definition: data.definition)
+                                        }
+                                        .simultaneousGesture(
+                                            TapGesture().onEnded {
+                                                saveSearchHistory(for: data)
+                                            }
+                                        )
+                                        .buttonStyle(.plain)
+                                    }
+                                }
+                            }
+                            .padding(.horizontal, 24)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .transition(.opacity)
+                        }
                     }
+                    .animation(.easeInOut(duration: 0.25), value: serchTerm)
+                    
+                    HStack {
+                        Spacer()
+                        TermIndicator()
+                    }
+                    .padding(.trailing, 8)
+                    .padding(.top, 28)
                 }
-                .animation(.easeInOut(duration: 0.25), value: serchTerm)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             
