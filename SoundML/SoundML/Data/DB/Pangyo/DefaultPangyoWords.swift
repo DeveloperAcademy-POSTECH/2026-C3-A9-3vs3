@@ -17,7 +17,8 @@ enum DefaultPangyoWords {
             initialConsonant: "ㅇ",
             meanings: ["가급적 빨리"],
             aliases: ["asap", "ASAP", "Asap", "아삽", "에이셉"],
-            examples: "오늘 할 일은 아삽으로 처리해 주세요."
+            examples: "오늘 할 일은 아삽으로 처리해 주세요.",
+            dailySentence: "오늘 할 일은 아삽으로 처리해요."
         )
     ]
 }

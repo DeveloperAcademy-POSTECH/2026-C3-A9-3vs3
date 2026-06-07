@@ -16,4 +16,5 @@ struct PangyoWordDTO: Decodable, Identifiable, Hashable {
     let meanings: [String]
     let aliases: [String]
     let examples: String
+    let dailySentence: String
 }
