@@ -11,10 +11,10 @@ struct TabBar: View {
     @Binding var selectedTab: Int
     let namespace: Namespace.ID
     let isRecording: Bool
+    let audioLevel: CGFloat
     let toggleRecognition: () -> Void
     let stopRecognition: () -> Void
     @Namespace private var activeCircleNamespace
-    @State private var isPulsing = false
 
     var body: some View {
         ZStack {
@@ -52,19 +52,9 @@ struct TabBar: View {
                         withAnimation(.easeInOut(duration: 0.25)) {
                             toggleRecognition()
                         }
-                        if !isRecording {
-                            withAnimation(.easeInOut(duration: 0.55).repeatForever(autoreverses: true)) {
-                                isPulsing = true
-                            }
-                        } else {
-                            withAnimation(.easeInOut(duration: 0.25)) {
-                                isPulsing = false
-                            }
-                        }
                     } else {
                         withAnimation(.easeInOut(duration: 0.25)) {
                             selectedTab = 1
-                            isPulsing = false
                         }
                     }
                 }) {
@@ -73,7 +63,8 @@ struct TabBar: View {
                             Circle()
                                 .fill(.white)
                                 .frame(width: 96, height: 96)
-                                .scaleEffect(isPulsing ? 1.25 : 1.0)
+                                .scaleEffect(1 + min(max(audioLevel, 0), 1) * 0.25)
+                                .animation(.linear(duration: 0.08), value: audioLevel)
                         }
                         if selectedTab == 1 {
                             Circle()

@@ -20,6 +20,7 @@ final class SpeechViewModel: ObservableObject {
     @Published private(set) var transcript = ""
     @Published private(set) var transcriptSegments: [TranscriptDisplaySegment] = []
     @Published private(set) var isRecording = false
+    @Published private(set) var audioLevel: CGFloat = 0
     @Published var errorMessage: String?
 
     private let speechRecognitionService: SpeechRecognitionService
@@ -88,6 +89,14 @@ final class SpeechViewModel: ObservableObject {
             Task { @MainActor in
                 self?.handleError(error)
             }
+        }
+
+        speechRecognitionService.onAudioLevel = { [weak self] level in
+            guard let self else { return }
+
+            let targetLevel = CGFloat(level)
+            let smoothing: CGFloat = targetLevel > audioLevel ? 0.45 : 0.18
+            audioLevel += (targetLevel - audioLevel) * smoothing
         }
     }
 
