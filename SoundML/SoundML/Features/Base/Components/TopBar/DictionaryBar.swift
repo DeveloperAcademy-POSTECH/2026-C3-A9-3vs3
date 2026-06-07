@@ -15,10 +15,11 @@ struct DictionaryBar: View {
                 .resizable()
                 .aspectRatio(contentMode: .fill)
                 .frame(width: 48, height: 24)
-                .foregroundStyle(.black)
+                .foregroundStyle(.white)
             Text("판교사전")
                 .pretendard(.semibold, size: 24)
                 .frame(height: 34)
+                .foregroundStyle(.white)
         }
         .padding(.horizontal, 24)
         .padding(.top, 70)

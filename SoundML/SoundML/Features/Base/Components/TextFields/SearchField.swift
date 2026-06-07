@@ -26,14 +26,14 @@ struct SearchField: View {
                     .foregroundStyle(Color("Gray#1"))
             )
             .submitLabel(.search)
-            .foregroundStyle(.black)
+            .foregroundStyle(.white)
             .pretendard(.medium, size: 16)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.all, 16)
         .overlay {
             RoundedRectangle(cornerRadius: 16)
-                .strokeBorder(Color("Stroke"), lineWidth: 1)
+                .strokeBorder(Color("Gray#3"), lineWidth: 1)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
