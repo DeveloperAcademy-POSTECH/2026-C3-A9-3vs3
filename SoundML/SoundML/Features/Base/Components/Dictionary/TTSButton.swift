@@ -15,9 +15,9 @@ struct TTSButton: View {
                 .renderingMode(.template)
                 .resizable()
                 .aspectRatio(contentMode: .fill)
-                .frame(width: 24, height: 24)
+                .frame(width: 20, height: 20)
                 .foregroundStyle(.white)
-                .padding(.all, 12)
+                .padding(.all, 10)
                 .background{
                     Circle()
                         .foregroundStyle(.black)
