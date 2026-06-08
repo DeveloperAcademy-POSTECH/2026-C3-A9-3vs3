@@ -6,13 +6,16 @@
 //
 
 import SwiftUI
-import UIKit
 
 struct SpeechView: View {
 
     let namespace: Namespace.ID
     @ObservedObject var viewModel: SpeechViewModel
     @State private var selectedTermData: PangyoTerm?
+    @State private var pangyoScrollPosition = ScrollPosition()
+    @State private var normalizedScrollPosition = ScrollPosition()
+    @State private var activeTranscriptScrollArea: TranscriptScrollArea?
+    @State private var isSynchronizingTranscriptScroll = false
     
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -23,25 +26,31 @@ struct SpeechView: View {
                     .frame(height: 25)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .foregroundStyle(Color("Gray#1"))
-                ScrollViewReader { proxy in
-                    ScrollView(.vertical, showsIndicators: false) {
-                        Text(taggedTranscriptAttributedString(
-                            segments: viewModel.rawTranscriptSegments,
-                            fallbackText: pangyoTranscriptText,
-                            fallbackColor: viewModel.rawTranscript.isEmpty ? Color("Gray#1") : .black,
-                            defaultColor: .black
-                        ))
-                            .lineSpacing(9.6)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        Color.clear
-                            .frame(height: 1)
-                            .id("pangyoTranscriptBottom")
-                    }
-                    .frame(height: 170, alignment: .topLeading)
-                    .onChange(of: viewModel.rawTranscript) { _, _ in
-                        withAnimation(.easeInOut(duration: 0.2)) {
-                            proxy.scrollTo("pangyoTranscriptBottom", anchor: .bottom)
-                        }
+                ScrollView(.vertical, showsIndicators: false) {
+                    Text(taggedTranscriptAttributedString(
+                        segments: viewModel.rawTranscriptSegments,
+                        fallbackText: pangyoTranscriptText,
+                        fallbackColor: viewModel.rawTranscript.isEmpty ? Color("Gray#1") : .black,
+                        defaultColor: .black
+                    ))
+                        .lineSpacing(9.6)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Color.clear
+                        .frame(height: 1)
+                }
+                .frame(height: 170, alignment: .topLeading)
+                .scrollPosition($pangyoScrollPosition)
+                .onScrollPhaseChange { _, newPhase in
+                    updateActiveTranscriptScrollArea(.pangyo, isScrolling: newPhase.isScrolling)
+                }
+                .onScrollGeometryChange(for: CGFloat.self) { geometry in
+                    geometry.contentOffset.y
+                } action: { _, newOffset in
+                    synchronizeTranscriptScroll(from: .pangyo, yOffset: newOffset)
+                }
+                .onChange(of: viewModel.rawTranscript) { _, _ in
+                    withAnimation(.easeInOut(duration: 0.2)) {
+                        pangyoScrollPosition.scrollTo(edge: .bottom)
                     }
                 }
             }
@@ -57,25 +66,31 @@ struct SpeechView: View {
                         .frame(height: 25)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .foregroundStyle(Color("Gray#1"))
-                    ScrollViewReader { proxy in
-                        ScrollView(.vertical, showsIndicators: false) {
-                            Text(taggedTranscriptAttributedString(
-                                segments: viewModel.transcriptSegments,
-                                fallbackText: normalizedTranscriptText,
-                                fallbackColor: viewModel.transcript.isEmpty ? Color("Gray#1") : .white,
-                                defaultColor: .white
-                            ))
-                                .lineSpacing(9.6)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                            Color.clear
-                                .frame(height: 1)
-                                .id("normalizedTranscriptBottom")
-                        }
-                        .frame(height: 170, alignment: .topLeading)
-                        .onChange(of: viewModel.transcript) { _, _ in
-                            withAnimation(.easeInOut(duration: 0.2)) {
-                                proxy.scrollTo("normalizedTranscriptBottom", anchor: .bottom)
-                            }
+                    ScrollView(.vertical, showsIndicators: false) {
+                        Text(taggedTranscriptAttributedString(
+                            segments: viewModel.transcriptSegments,
+                            fallbackText: normalizedTranscriptText,
+                            fallbackColor: viewModel.transcript.isEmpty ? Color("Gray#1") : .white,
+                            defaultColor: .white
+                        ))
+                            .lineSpacing(9.6)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        Color.clear
+                            .frame(height: 1)
+                    }
+                    .frame(height: 170, alignment: .topLeading)
+                    .scrollPosition($normalizedScrollPosition)
+                    .onScrollPhaseChange { _, newPhase in
+                        updateActiveTranscriptScrollArea(.normalized, isScrolling: newPhase.isScrolling)
+                    }
+                    .onScrollGeometryChange(for: CGFloat.self) { geometry in
+                        geometry.contentOffset.y
+                    } action: { _, newOffset in
+                        synchronizeTranscriptScroll(from: .normalized, yOffset: newOffset)
+                    }
+                    .onChange(of: viewModel.transcript) { _, _ in
+                        withAnimation(.easeInOut(duration: 0.2)) {
+                            normalizedScrollPosition.scrollTo(edge: .bottom)
                         }
                     }
                 }
@@ -89,13 +104,6 @@ struct SpeechView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .onChange(of: viewModel.isRecording) { oldValue, newValue in
-            guard oldValue, !newValue else {
-                return
-            }
-
-            UINotificationFeedbackGenerator().notificationOccurred(.success)
-        }
         .environment(\.openURL, OpenURLAction { url in
             handleTranscriptLink(url)
         })
@@ -119,6 +127,45 @@ struct SpeechView: View {
         }
 
         return viewModel.transcript
+    }
+
+    private func updateActiveTranscriptScrollArea(
+        _ area: TranscriptScrollArea,
+        isScrolling: Bool
+    ) {
+        if isScrolling {
+            activeTranscriptScrollArea = area
+        } else if activeTranscriptScrollArea == area {
+            activeTranscriptScrollArea = nil
+        }
+    }
+
+    private func synchronizeTranscriptScroll(
+        from area: TranscriptScrollArea,
+        yOffset: CGFloat
+    ) {
+        guard activeTranscriptScrollArea == area,
+              !isSynchronizingTranscriptScroll else {
+            return
+        }
+
+        isSynchronizingTranscriptScroll = true
+        let targetOffset = max(0, yOffset)
+        var transaction = Transaction()
+        transaction.disablesAnimations = true
+
+        withTransaction(transaction) {
+            switch area {
+            case .pangyo:
+                normalizedScrollPosition.scrollTo(y: targetOffset)
+            case .normalized:
+                pangyoScrollPosition.scrollTo(y: targetOffset)
+            }
+        }
+
+        Task { @MainActor in
+            isSynchronizingTranscriptScroll = false
+        }
     }
 
     private func taggedTranscriptAttributedString(
@@ -226,4 +273,9 @@ struct SpeechView: View {
             example: word.examples
         )
     }
+}
+
+private enum TranscriptScrollArea: Equatable {
+    case pangyo
+    case normalized
 }

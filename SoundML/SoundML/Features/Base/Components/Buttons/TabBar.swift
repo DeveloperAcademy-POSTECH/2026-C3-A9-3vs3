@@ -5,7 +5,9 @@
 //  Created by 하진엽 on 5/31/26.
 //
 
+import AudioToolbox
 import SwiftUI
+import UIKit
 
 struct TabBar: View {
     @Binding var selectedTab: Int
@@ -15,6 +17,8 @@ struct TabBar: View {
     let toggleRecognition: () -> Void
     let stopRecognition: () -> Void
     @Namespace private var activeCircleNamespace
+    @State private var isStopFeedbackVisible = false
+    @State private var stopFeedbackTask: Task<Void, Never>?
 
     var body: some View {
         ZStack {
@@ -68,16 +72,16 @@ struct TabBar: View {
                         }
                         if selectedTab == 1 {
                             Circle()
-                                .fill(isRecording ? Color("BG#2") : .white)
+                                .fill(micButtonBackgroundColor)
                                 .frame(width: 76, height: 76)
                                 .matchedGeometryEffect(id: "activeCircle", in: activeCircleNamespace)
                         }
-                        Image(selectedTab == 1 && isRecording ? "SoundIcon" : "Mic")
+                        micButtonIcon
                             .renderingMode(.template)
                             .resizable()
                             .aspectRatio(contentMode: .fit)
                             .frame(width: selectedTab == 1 ? 36 : 24, height: selectedTab == 1 ? 36 : 24)
-                            .foregroundStyle(selectedTab == 1 ? (isRecording ? .white : .black) : .white)
+                            .foregroundStyle(micButtonForegroundColor)
                     }
                     .frame(width: selectedTab == 1 ? 76 : 24, height: selectedTab == 1 ? 76 : 24)
                     .padding(.all, selectedTab == 1 ? 0 : 12)
@@ -118,7 +122,71 @@ struct TabBar: View {
                 RoundedRectangle(cornerRadius: 100)
                     .foregroundStyle(Color("BG#2"))
                     .matchedGeometryEffect(id: "tabBarBackground", in: namespace)
+                }
+        }
+        .onChange(of: isRecording) { oldValue, newValue in
+            guard oldValue, !newValue else {
+                return
+            }
+
+            showStopFeedback()
+            playStopFeedbackEffects()
+        }
+        .onDisappear {
+            stopFeedbackTask?.cancel()
+        }
+    }
+
+    private var shouldShowStopFeedback: Bool {
+        selectedTab == 1 && isStopFeedbackVisible
+    }
+
+    private var micButtonBackgroundColor: Color {
+        if shouldShowStopFeedback {
+            return .green
+        }
+
+        return isRecording ? Color("BG#2") : .white
+    }
+
+    private var micButtonForegroundColor: Color {
+        guard selectedTab == 1 else {
+            return .white
+        }
+
+        return (isRecording || shouldShowStopFeedback) ? .white : .black
+    }
+
+    private var micButtonIcon: Image {
+        if shouldShowStopFeedback {
+            return Image(systemName: "checkmark")
+        }
+
+        return Image(selectedTab == 1 && isRecording ? "SoundIcon" : "Mic")
+    }
+
+    private func showStopFeedback() {
+        stopFeedbackTask?.cancel()
+
+        withAnimation(.spring(response: 0.24, dampingFraction: 0.72)) {
+            isStopFeedbackVisible = true
+        }
+
+        stopFeedbackTask = Task { @MainActor in
+            try? await Task.sleep(for: .seconds(0.9))
+
+            guard !Task.isCancelled else {
+                return
+            }
+
+            withAnimation(.easeInOut(duration: 0.18)) {
+                isStopFeedbackVisible = false
             }
         }
+    }
+
+    private func playStopFeedbackEffects() {
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        AudioServicesPlaySystemSound(1057)
     }
 }
