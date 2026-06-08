@@ -21,7 +21,8 @@ struct ParticlePolicy {
         "이", "가",
         "을", "를",
         "에", "에서",
-        "도", "만"
+        "도", "만",
+        "하", "하게"
     ]
 
     private let adverbialEndings: [String] = [
