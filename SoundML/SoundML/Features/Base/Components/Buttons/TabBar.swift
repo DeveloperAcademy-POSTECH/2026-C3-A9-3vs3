@@ -13,12 +13,14 @@ struct TabBar: View {
     @Binding var selectedTab: Int
     let namespace: Namespace.ID
     let isRecording: Bool
+    let isRecognitionTransitioning: Bool
     let audioLevel: CGFloat
     let toggleRecognition: () -> Void
     let stopRecognition: () -> Void
     @Namespace private var activeCircleNamespace
     @State private var isStopFeedbackVisible = false
     @State private var stopFeedbackTask: Task<Void, Never>?
+    @State private var micTapThrottler = Throttler(interval: 0.7)
 
     var body: some View {
         ZStack {
@@ -53,8 +55,14 @@ struct TabBar: View {
                 
                 Button(action: {
                     if selectedTab == 1 {
-                        withAnimation(.easeInOut(duration: 0.25)) {
-                            toggleRecognition()
+                        micTapThrottler.run {
+                            guard !isRecognitionTransitioning else {
+                                return
+                            }
+
+                            withAnimation(.easeInOut(duration: 0.25)) {
+                                toggleRecognition()
+                            }
                         }
                     } else {
                         withAnimation(.easeInOut(duration: 0.25)) {
@@ -134,6 +142,7 @@ struct TabBar: View {
         }
         .onDisappear {
             stopFeedbackTask?.cancel()
+            micTapThrottler.cancel()
         }
     }
 

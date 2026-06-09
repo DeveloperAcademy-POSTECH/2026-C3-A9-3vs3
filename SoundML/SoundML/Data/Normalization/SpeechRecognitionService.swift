@@ -99,14 +99,14 @@ final class SpeechRecognitionService {
             startSelectedResultTask(sessionID: sessionID)
             startAnalyzerTask(analyzer: analyzer, inputSequence: inputSequence, sessionID: sessionID)
         } catch {
-            cleanupRecognition(cancelAnalyzer: true, reportCleanupError: false)
+            await cleanupRecognition(cancelAnalyzer: true, reportCleanupError: false)
             throw error
         }
     }
 
-    func stopRecognition() {
+    func stopRecognition() async {
         shouldReportRecognitionErrors = false
-        cleanupRecognition(cancelAnalyzer: true, reportCleanupError: true)
+        await cleanupRecognition(cancelAnalyzer: true, reportCleanupError: true)
     }
 
     private func startSelectedResultTask(sessionID: UUID) {
@@ -174,32 +174,27 @@ final class SpeechRecognitionService {
 
     private func handleRecognitionError(_ error: Error) {
         onError?(error)
-        cleanupRecognition(cancelAnalyzer: true, reportCleanupError: true)
+        Task {
+            await cleanupRecognition(cancelAnalyzer: true, reportCleanupError: true)
+        }
     }
 
-    private func cleanupRecognition(cancelAnalyzer: Bool, reportCleanupError: Bool) {
+    private func cleanupRecognition(cancelAnalyzer: Bool, reportCleanupError: Bool) async {
         audioInputHandler.cleanup(reportCleanupError: reportCleanupError, onError: onError)
+        let currentAnalyzerTask = analyzerTask
+        let currentResultTask = resultTask
+        let currentAnalyzer = analyzer
 
         if cancelAnalyzer {
-            analyzerTask?.cancel()
-            resultTask?.cancel()
-            let analyzer = analyzer
-
-            Task {
-                await analyzer?.cancelAndFinishNow()
-            }
+            currentAnalyzerTask?.cancel()
+            currentResultTask?.cancel()
+            await currentAnalyzer?.cancelAndFinishNow()
         } else {
-            let analyzer = analyzer
-
-            Task {
-                do {
-                    try await analyzer?.finalizeAndFinishThroughEndOfInput()
-                } catch {
-                    await MainActor.run {
-                        if reportCleanupError {
-                            self.onError?(error)
-                        }
-                    }
+            do {
+                try await currentAnalyzer?.finalizeAndFinishThroughEndOfInput()
+            } catch {
+                if reportCleanupError {
+                    onError?(error)
                 }
             }
         }

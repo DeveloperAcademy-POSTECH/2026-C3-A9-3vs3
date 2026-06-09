@@ -36,6 +36,7 @@ struct MainContainerView: View {
                             selectedTab: $selectedTab,
                             namespace: containerNamespace,
                             isRecording: speechViewModel.isRecording,
+                            isRecognitionTransitioning: speechViewModel.isRecognitionTransitioning,
                             audioLevel: speechViewModel.audioLevel,
                             toggleRecognition: {
                                 speechViewModel.toggleRecognition()

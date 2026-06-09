@@ -23,11 +23,18 @@ final class SpeechViewModel: ObservableObject {
     @Published private(set) var transcript = ""
     @Published private(set) var transcriptSegments: [TranscriptDisplaySegment] = []
     @Published private(set) var isRecording = false
+    @Published private(set) var isRecognitionTransitioning = false
     @Published private(set) var audioLevel: CGFloat = 0
     @Published var errorMessage: String?
 
     private let speechRecognitionService: SpeechRecognitionService
     private let transcriptNormalizer: TranscriptNormalizing
+    private var recognitionState: RecognitionState = .idle {
+        didSet {
+            isRecording = recognitionState == .recording
+            isRecognitionTransitioning = recognitionState.isTransitioning
+        }
+    }
 
     init(
         speechRecognitionService: SpeechRecognitionService,
@@ -47,11 +54,17 @@ final class SpeechViewModel: ObservableObject {
     
 //MARK: - STT
     func startRecognition() {
+        guard recognitionState == .idle else {
+            return
+        }
+
+        recognitionState = .starting
+
         Task {
             do {
                 resetTranscript()
                 try await speechRecognitionService.startRecognition()
-                isRecording = speechRecognitionService.isRecording
+                recognitionState = speechRecognitionService.isRecording ? .recording : .idle
                 errorMessage = nil
             } catch {
                 handleError(error)
@@ -60,20 +73,35 @@ final class SpeechViewModel: ObservableObject {
     }
 
     func stopRecognition() {
+        guard recognitionState == .recording || speechRecognitionService.isRecording else {
+            return
+        }
+
+        recognitionState = .stopping
+
         #if DEBUG
         print("[SpeechViewModel] stopRecognition() called. wasRecording=\(isRecording)")
         #endif
-        speechRecognitionService.stopRecognition()
-        isRecording = speechRecognitionService.isRecording
-        #if DEBUG
-        print("[SpeechViewModel] stopRecognition() completed. isRecording=\(isRecording)")
-        #endif
+
+        Task {
+            await speechRecognitionService.stopRecognition()
+            recognitionState = .idle
+            audioLevel = 0
+
+            #if DEBUG
+            print("[SpeechViewModel] stopRecognition() completed. isRecording=\(isRecording)")
+            #endif
+        }
     }
 
     func toggleRecognition() {
-        if isRecording {
+        guard !isRecognitionTransitioning else {
+            return
+        }
+
+        if recognitionState == .recording {
             stopRecognition()
-        } else {
+        } else if recognitionState == .idle {
             startRecognition()
         }
     }
@@ -115,7 +143,7 @@ final class SpeechViewModel: ObservableObject {
 
     private func handleError(_ error: Error) {
         errorMessage = error.localizedDescription
-        isRecording = speechRecognitionService.isRecording
+        recognitionState = speechRecognitionService.isRecording ? .recording : .idle
     }
 
     private func resetTranscript() {
@@ -214,5 +242,21 @@ final class SpeechViewModel: ObservableObject {
         }
 
         return segments
+    }
+}
+
+private enum RecognitionState: Equatable {
+    case idle
+    case starting
+    case recording
+    case stopping
+
+    var isTransitioning: Bool {
+        switch self {
+        case .starting, .stopping:
+            return true
+        case .idle, .recording:
+            return false
+        }
     }
 }
