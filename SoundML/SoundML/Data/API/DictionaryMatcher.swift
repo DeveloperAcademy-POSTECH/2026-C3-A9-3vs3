@@ -10,6 +10,10 @@ import Foundation
 struct DictionaryMatcher: DictionaryMatching {
     private let dataManager: PangyoDataManager?
     private let injectedWords: [PangyoWordDTO]?
+    private let predicateSuffixPrefixes = [
+        "하", "해", "했", "한", "할", "함", "합",
+        "되", "돼", "됐", "된", "될", "됨", "됩"
+    ]
 
     init(dataManager: PangyoDataManager = .shared) {
         self.dataManager = dataManager
@@ -106,6 +110,10 @@ struct DictionaryMatcher: DictionaryMatching {
         }
 
         if KoreanParticle.knownParticles.contains(where: { text[index...].hasPrefix($0) }) {
+            return true
+        }
+
+        if predicateSuffixPrefixes.contains(where: { text[index...].hasPrefix($0) }) {
             return true
         }
 
