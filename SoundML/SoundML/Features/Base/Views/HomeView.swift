@@ -9,6 +9,14 @@ import SwiftUI
 
 struct HomeView: View {
     @AppStorage(AppStorageKey.nickname) private var storedNickname: String = "바우와우"
+    @AppStorage(AppStorageKey.homeAnimationName) private var storedAnimationName: String = ""
+    @AppStorage(AppStorageKey.homeAnimationDate) private var storedAnimationDate: String = ""
+
+    private var todayAnimationName: String {
+        HomeAnimationCatalog.names.contains(storedAnimationName)
+            ? storedAnimationName
+            : HomeAnimationCatalog.names[0]
+    }
 
     private var todayPangyoWord: PangyoWordDTO {
         let words = PangyoDataManager.shared.pangyoWords.isEmpty
@@ -42,7 +50,7 @@ struct HomeView: View {
                         }
                         .padding(.leading, 8)
                         .frame(maxWidth: .infinity, alignment: .leading) // 문장 길이 제한 있을 것 같음..
-                        RasterLottieView(resourceName: "asap")
+                        RasterLottieView(resourceName: todayAnimationName)
                     }
                     .padding(.horizontal, 16)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -77,6 +85,21 @@ struct HomeView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .ignoresSafeArea()
+        .onAppear {
+            refreshDailyAnimationIfNeeded()
+        }
+    }
+
+    private func refreshDailyAnimationIfNeeded() {
+        let todayKey = Date.now.formatted(.iso8601.year().month().day())
+
+        guard storedAnimationDate != todayKey
+                || !HomeAnimationCatalog.names.contains(storedAnimationName) else {
+            return
+        }
+
+        storedAnimationName = HomeAnimationCatalog.randomName(excluding: storedAnimationName)
+        storedAnimationDate = todayKey
     }
 }
 

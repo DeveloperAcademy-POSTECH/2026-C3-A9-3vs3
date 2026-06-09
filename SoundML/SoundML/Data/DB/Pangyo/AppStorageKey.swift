@@ -25,4 +25,6 @@ enum AppStorageKey {
     static let nickname = "user_nickname"
     static let selectedDomain = "user_job"
     static let isNotificationEnabled = "user_notification"
+    static let homeAnimationName = "home_animation_name"
+    static let homeAnimationDate = "home_animation_date"
 }
