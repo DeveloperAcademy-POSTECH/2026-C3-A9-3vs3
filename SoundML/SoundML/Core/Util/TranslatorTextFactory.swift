@@ -8,6 +8,27 @@
 import SwiftUI
 
 struct TranslatorTextFactory {
+    struct Style {
+        let fontSize: CGFloat
+        let tagFontSize: CGFloat
+        let tagBaselineOffset: CGFloat
+        let kern: CGFloat
+
+        static let translator = Style(
+            fontSize: 20,
+            tagFontSize: 8,
+            tagBaselineOffset: 7,
+            kern: 0
+        )
+
+        static let speech = Style(
+            fontSize: 24,
+            tagFontSize: 10,
+            tagBaselineOffset: 9,
+            kern: -0.6
+        )
+    }
+
     static var placeholder: AttributedString {
         var string = AttributedString("번역 결과가 여기에 표시됩니다.")
         string.font = .pretendard(.medium, size: 20)
@@ -16,9 +37,18 @@ struct TranslatorTextFactory {
     }
 
     static func plainText(_ text: String) -> AttributedString {
+        plainText(text, color: .white, style: .translator)
+    }
+
+    static func plainText(
+        _ text: String,
+        color: Color,
+        style: Style
+    ) -> AttributedString {
         var string = AttributedString(text)
-        string.font = .pretendard(.medium, size: 20)
-        string.foregroundColor = .white
+        string.font = .pretendard(.medium, size: style.fontSize)
+        string.kern = style.kern
+        string.foregroundColor = color
         return string
     }
 
@@ -27,13 +57,35 @@ struct TranslatorTextFactory {
         annotations: [TranscriptTextAnnotation],
         linkFor: (PangyoWordDTO) -> URL?
     ) -> AttributedString {
+        make(
+            text: text,
+            annotations: annotations,
+            defaultColor: .white,
+            style: .translator,
+            linkFor: linkFor
+        )
+    }
+
+    static func make(
+        text: String,
+        annotations: [TranscriptTextAnnotation],
+        defaultColor: Color,
+        style: Style,
+        linkFor: (PangyoWordDTO) -> URL?
+    ) -> AttributedString {
         var attributedString = AttributedString()
         var cursor = text.startIndex
         var tagNumber = 1
 
         for annotation in annotations.sorted(by: { $0.range.lowerBound < $1.range.lowerBound }) {
             if cursor < annotation.range.lowerBound {
-                attributedString.append(plainText(String(text[cursor..<annotation.range.lowerBound])))
+                attributedString.append(
+                    plainText(
+                        String(text[cursor..<annotation.range.lowerBound]),
+                        color: defaultColor,
+                        style: style
+                    )
+                )
             }
 
             attributedString.append(
@@ -41,6 +93,7 @@ struct TranslatorTextFactory {
                     String(text[annotation.range]),
                     annotation: annotation,
                     tagNumber: annotation.kind == .switchedPangyoWord ? tagNumber : nil,
+                    style: style,
                     linkFor: linkFor
                 )
             )
@@ -52,21 +105,53 @@ struct TranslatorTextFactory {
         }
 
         if cursor < text.endIndex {
-            attributedString.append(plainText(String(text[cursor..<text.endIndex])))
+            attributedString.append(
+                plainText(
+                    String(text[cursor..<text.endIndex]),
+                    color: defaultColor,
+                    style: style
+                )
+            )
         }
 
         return attributedString
+    }
+
+    static func make(
+        segments: [TranscriptDisplaySegment],
+        fallbackText: String,
+        fallbackColor: Color,
+        defaultColor: Color,
+        style: Style = .speech,
+        linkFor: (PangyoWordDTO) -> URL?
+    ) -> AttributedString {
+        guard !segments.isEmpty else {
+            return plainText(fallbackText, color: fallbackColor, style: style)
+        }
+
+        return segments.reduce(into: AttributedString()) { attributedString, segment in
+            attributedString.append(
+                segmentText(
+                    segment,
+                    defaultColor: defaultColor,
+                    style: style,
+                    linkFor: linkFor
+                )
+            )
+        }
     }
 
     private static func taggedText(
         _ text: String,
         annotation: TranscriptTextAnnotation,
         tagNumber: Int?,
+        style: Style,
         linkFor: (PangyoWordDTO) -> URL?
     ) -> AttributedString {
         let color = color(for: annotation.kind)
         var string = AttributedString(text)
-        string.font = .pretendard(.medium, size: 20)
+        string.font = .pretendard(.medium, size: style.fontSize)
+        string.kern = style.kern
         string.foregroundColor = color
         string.underlineStyle = .single
 
@@ -79,9 +164,10 @@ struct TranslatorTextFactory {
         }
 
         var tagString = AttributedString("\(tagNumber)")
-        tagString.font = .pretendard(.semibold, size: 8)
+        tagString.font = .pretendard(.semibold, size: style.tagFontSize)
+        tagString.kern = 0
         tagString.foregroundColor = color
-        tagString.baselineOffset = 7
+        tagString.baselineOffset = style.tagBaselineOffset
 
         if let word = annotation.word {
             tagString.link = linkFor(word)
@@ -89,6 +175,31 @@ struct TranslatorTextFactory {
 
         string.append(tagString)
         return string
+    }
+
+    private static func segmentText(
+        _ segment: TranscriptDisplaySegment,
+        defaultColor: Color,
+        style: Style,
+        linkFor: (PangyoWordDTO) -> URL?
+    ) -> AttributedString {
+        guard let annotationKind = segment.annotationKind else {
+            return plainText(segment.text, color: defaultColor, style: style)
+        }
+
+        let annotation = TranscriptTextAnnotation(
+            range: segment.text.startIndex..<segment.text.endIndex,
+            kind: annotationKind,
+            word: segment.word
+        )
+
+        return taggedText(
+            segment.text,
+            annotation: annotation,
+            tagNumber: segment.tagNumber,
+            style: style,
+            linkFor: linkFor
+        )
     }
 
     private static func color(for annotationKind: TranscriptAnnotationKind) -> Color {

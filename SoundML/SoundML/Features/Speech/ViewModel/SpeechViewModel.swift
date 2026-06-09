@@ -8,14 +8,6 @@
 import Combine
 import Foundation
 
-struct TranscriptDisplaySegment: Identifiable {
-    let id = UUID()
-    let text: String
-    let annotationKind: TranscriptAnnotationKind?
-    let tagNumber: Int?
-    let word: PangyoWordDTO?
-}
-
 @MainActor
 final class SpeechViewModel: ObservableObject {
     @Published private(set) var rawTranscript = ""
