@@ -24,9 +24,10 @@ struct TranslatorInput: UIViewRepresentable {
         textView.textColor = textColor
         textView.font = font
         textView.typingAttributes = textAttributes(color: textColor)
-        textView.textContainerInset = .zero
+        textView.textContainerInset = textContainerInset
         textView.textContainer.lineFragmentPadding = 0
         textView.contentInset = .zero
+        textView.contentInsetAdjustmentBehavior = .never
         textView.scrollIndicatorInsets = .zero
         textView.returnKeyType = .done
         textView.isScrollEnabled = true
@@ -44,7 +45,7 @@ struct TranslatorInput: UIViewRepresentable {
 
         NSLayoutConstraint.activate([
             placeholderLabel.leadingAnchor.constraint(equalTo: textView.leadingAnchor),
-            placeholderLabel.topAnchor.constraint(equalTo: textView.topAnchor),
+            placeholderLabel.topAnchor.constraint(equalTo: textView.topAnchor, constant: textContainerInset.top),
             placeholderLabel.trailingAnchor.constraint(lessThanOrEqualTo: textView.trailingAnchor)
         ])
 
@@ -64,6 +65,8 @@ struct TranslatorInput: UIViewRepresentable {
         textView.typingAttributes = textAttributes(color: textColor)
         textView.textColor = textColor
         textView.font = font
+        textView.textContainerInset = textContainerInset
+        textView.contentInset = .zero
 
         if let placeholderLabel = textView.viewWithTag(Coordinator.placeholderTag) as? UILabel {
             placeholderLabel.isHidden = !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
@@ -87,6 +90,10 @@ struct TranslatorInput: UIViewRepresentable {
 
     private var font: UIFont {
         UIFont(name: PretendardWeight.medium.rawValue, size: 20) ?? .systemFont(ofSize: 20)
+    }
+
+    private var textContainerInset: UIEdgeInsets {
+        UIEdgeInsets(top: -4, left: 0, bottom: 0, right: 0)
     }
 
     private func textAttributes(color: UIColor) -> [NSAttributedString.Key: Any] {
