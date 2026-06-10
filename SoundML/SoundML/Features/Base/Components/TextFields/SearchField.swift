@@ -9,7 +9,7 @@ import SwiftUI
 
 struct SearchField: View {
     @Binding var text: String
-    var focusRequest: Int = 0
+    @Binding var shouldFocus: Bool
 
     @FocusState private var isFocused: Bool
 
@@ -40,13 +40,14 @@ struct SearchField: View {
                 .strokeBorder(Color("Gray#3"), lineWidth: 1)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .task(id: focusRequest) {
-            guard focusRequest > 0 else { return }
+        .task(id: shouldFocus) {
+            guard shouldFocus else { return }
 
             try? await Task.sleep(for: .milliseconds(200))
 
             guard !Task.isCancelled else { return }
             isFocused = true
+            shouldFocus = false
         }
     }
 }
