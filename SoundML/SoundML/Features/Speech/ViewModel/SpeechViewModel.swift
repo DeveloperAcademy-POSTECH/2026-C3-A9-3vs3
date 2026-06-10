@@ -21,6 +21,9 @@ final class SpeechViewModel: ObservableObject {
 
     private let speechRecognitionService: SpeechRecognitionService
     private let transcriptNormalizer: TranscriptNormalizing
+    private let silenceThreshold: Float = 0.03
+    private let silenceDuration: Duration = .seconds(3)
+    private var silenceStopTask: Task<Void, Never>?
     private var recognitionState: RecognitionState = .idle {
         didSet {
             isRecording = recognitionState == .recording
@@ -54,6 +57,7 @@ final class SpeechViewModel: ObservableObject {
 
         Task {
             do {
+                cancelSilenceStopTask()
                 resetTranscript()
                 try await speechRecognitionService.startRecognition()
                 recognitionState = speechRecognitionService.isRecording ? .recording : .idle
@@ -65,6 +69,8 @@ final class SpeechViewModel: ObservableObject {
     }
 
     func stopRecognition() {
+        cancelSilenceStopTask()
+
         guard recognitionState == .recording || speechRecognitionService.isRecording else {
             return
         }
@@ -103,16 +109,6 @@ final class SpeechViewModel: ObservableObject {
             Task { @MainActor in
                 guard let self else { return }
 
-                if self.shouldStopForTranscriptReset(incomingTranscript: transcript) {
-                    #if DEBUG
-                    print("[SpeechViewModel] transcript reset detected. stop recognition.")
-                    print("[SpeechViewModel] previous=\(self.rawTranscript)")
-                    print("[SpeechViewModel] incoming=\(transcript)")
-                    #endif
-                    self.stopRecognition()
-                    return
-                }
-
                 let normalizationResult = self.transcriptNormalizer.normalizeWithAnnotations(transcript)
                 self.applyNormalizationResult(normalizationResult)
             }
@@ -125,15 +121,12 @@ final class SpeechViewModel: ObservableObject {
         }
 
         speechRecognitionService.onAudioLevel = { [weak self] level in
-            guard let self else { return }
-
-            let targetLevel = CGFloat(level)
-            let smoothing: CGFloat = targetLevel > audioLevel ? 0.45 : 0.18
-            audioLevel += (targetLevel - audioLevel) * smoothing
+            self?.handleAudioLevel(level)
         }
     }
 
     private func handleError(_ error: Error) {
+        cancelSilenceStopTask()
         errorMessage = error.localizedDescription
         recognitionState = speechRecognitionService.isRecording ? .recording : .idle
     }
@@ -156,25 +149,6 @@ final class SpeechViewModel: ObservableObject {
             text: result.text,
             annotations: result.annotations
         )
-    }
-
-    private func shouldStopForTranscriptReset(incomingTranscript: String) -> Bool {
-        guard isRecording else {
-            return false
-        }
-
-        let previousTranscript = rawTranscript.trimmingCharacters(in: .whitespacesAndNewlines)
-        let nextTranscript = incomingTranscript.trimmingCharacters(in: .whitespacesAndNewlines)
-
-        guard !previousTranscript.isEmpty else {
-            return false
-        }
-
-        guard !nextTranscript.isEmpty else {
-            return true
-        }
-
-        return nextTranscript.count + 8 < previousTranscript.count
     }
 
     private func makeDisplaySegments(
@@ -234,6 +208,49 @@ final class SpeechViewModel: ObservableObject {
         }
 
         return segments
+    }
+
+    private func handleAudioLevel(_ level: Float) {
+        let targetLevel = CGFloat(level)
+        let smoothing: CGFloat = targetLevel > audioLevel ? 0.45 : 0.18
+        audioLevel += (targetLevel - audioLevel) * smoothing
+
+        guard recognitionState == .recording else {
+            cancelSilenceStopTask()
+            return
+        }
+
+        if level > silenceThreshold {
+            cancelSilenceStopTask()
+        } else {
+            scheduleSilenceStopTaskIfNeeded()
+        }
+    }
+
+    private func scheduleSilenceStopTaskIfNeeded() {
+        guard silenceStopTask == nil else {
+            return
+        }
+
+        silenceStopTask = Task { @MainActor in
+            try? await Task.sleep(for: silenceDuration)
+
+            guard !Task.isCancelled,
+                  recognitionState == .recording else {
+                return
+            }
+
+            #if DEBUG
+            print("[SpeechViewModel] silence detected for \(silenceDuration). stop recognition.")
+            #endif
+
+            stopRecognition()
+        }
+    }
+
+    private func cancelSilenceStopTask() {
+        silenceStopTask?.cancel()
+        silenceStopTask = nil
     }
 }
 
