@@ -32,7 +32,7 @@ struct TranslatorTextFactory {
     static var placeholder: AttributedString {
         var string = AttributedString("번역 결과가 여기에 표시됩니다.")
         string.font = .pretendard(.medium, size: 20)
-        string.foregroundColor = Color("Gray#2")
+        string.foregroundColor = Color("Gray#1")
         return string
     }
 
