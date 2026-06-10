@@ -32,6 +32,7 @@ struct SpeechView: View {
                         fallbackText: pangyoTranscriptText,
                         fallbackColor: viewModel.rawTranscript.isEmpty ? Color("Gray#1") : .black,
                         defaultColor: .black,
+                        annotationColor: .black,
                         linkFor: transcriptLink(for:)
                     ))
                         .lineSpacing(9.6)
@@ -73,6 +74,7 @@ struct SpeechView: View {
                             fallbackText: normalizedTranscriptText,
                             fallbackColor: viewModel.transcript.isEmpty ? Color("Gray#1") : .white,
                             defaultColor: .white,
+                            annotationColor: .white,
                             linkFor: transcriptLink(for:)
                         ))
                             .lineSpacing(9.6)
