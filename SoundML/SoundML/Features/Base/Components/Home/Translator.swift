@@ -52,7 +52,7 @@ struct Translator: View {
                     isFocused: $isInputFocused,
                     placeholder: "판교 사투리를 입력해 주세요.",
                     textColor: .black,
-                    placeholderColor: UIColor(Color("Gray#2")),
+                    placeholderColor: UIColor(Color("Gray#1")),
                     onReturn: dismissKeyboard
                 )
                 .frame(height: 84)

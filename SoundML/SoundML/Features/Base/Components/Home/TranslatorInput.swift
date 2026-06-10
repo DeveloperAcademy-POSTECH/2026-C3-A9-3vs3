@@ -23,7 +23,7 @@ struct TranslatorInput: UIViewRepresentable {
         textView.backgroundColor = .clear
         textView.textColor = textColor
         textView.font = font
-        textView.typingAttributes = textAttributes(color: textColor)
+        textView.typingAttributes = inputTextAttributes(color: textColor)
         textView.textContainerInset = textContainerInset
         textView.textContainer.lineFragmentPadding = 0
         textView.contentInset = .zero
@@ -45,7 +45,7 @@ struct TranslatorInput: UIViewRepresentable {
 
         NSLayoutConstraint.activate([
             placeholderLabel.leadingAnchor.constraint(equalTo: textView.leadingAnchor),
-            placeholderLabel.topAnchor.constraint(equalTo: textView.topAnchor, constant: textContainerInset.top),
+            placeholderLabel.topAnchor.constraint(equalTo: textView.topAnchor, constant: placeholderTopInset),
             placeholderLabel.trailingAnchor.constraint(lessThanOrEqualTo: textView.trailingAnchor)
         ])
 
@@ -58,11 +58,11 @@ struct TranslatorInput: UIViewRepresentable {
         if textView.text != text {
             textView.attributedText = NSAttributedString(
                 string: text,
-                attributes: textAttributes(color: textColor)
+                attributes: inputTextAttributes(color: textColor)
             )
         }
 
-        textView.typingAttributes = textAttributes(color: textColor)
+        textView.typingAttributes = inputTextAttributes(color: textColor)
         textView.textColor = textColor
         textView.font = font
         textView.textContainerInset = textContainerInset
@@ -94,6 +94,16 @@ struct TranslatorInput: UIViewRepresentable {
 
     private var textContainerInset: UIEdgeInsets {
         UIEdgeInsets(top: -4, left: 0, bottom: 0, right: 0)
+    }
+
+    private var placeholderTopInset: CGFloat {
+        -4
+    }
+
+    private func inputTextAttributes(color: UIColor) -> [NSAttributedString.Key: Any] {
+        var attributes = textAttributes(color: color)
+        attributes[.baselineOffset] = 4
+        return attributes
     }
 
     private func textAttributes(color: UIColor) -> [NSAttributedString.Key: Any] {
