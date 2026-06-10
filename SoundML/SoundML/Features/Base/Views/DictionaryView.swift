@@ -34,9 +34,9 @@ struct DictionaryView: View {
     @State private var initialHideTask: Task<Void, Never>? = nil
 
     private var pangyoWords: [PangyoWordDTO] {
-        PangyoDataManager.shared.pangyoWords.isEmpty
-            ? DefaultPangyoWords.words
-            : PangyoDataManager.shared.pangyoWords
+        PangyoDataManager.shared.sortedPangyoWords.isEmpty
+            ? PangyoDataManager.sortForDictionary(DefaultPangyoWords.words)
+            : PangyoDataManager.shared.sortedPangyoWords
     }
 
     private var pangyoDatabase: [PangyoTerm] {
