@@ -14,7 +14,7 @@ final class HomeCharacterSpeechController: NSObject, ObservableObject {
     @Published private(set) var isSpeaking = false
 
     private let synthesizer = AVSpeechSynthesizer()
-    private var completion: (() -> Void)?
+    private var speechContinuation: CheckedContinuation<Void, Never>?
     private var isReplacingSpeech = false
     private var voiceCache: [String: AVSpeechSynthesisVoice] = [:]
 
@@ -30,11 +30,11 @@ final class HomeCharacterSpeechController: NSObject, ObservableObject {
 
     func speakSentence(
         _ sentence: String,
-        for characterName: String,
-        completion: @escaping () -> Void
-    ) {
+        for characterName: String
+    ) async {
         if synthesizer.isSpeaking {
             isReplacingSpeech = true
+            finishSpeaking(resetReplacingSpeech: false)
             synthesizer.stopSpeaking(at: .immediate)
         } else {
             finishSpeaking()
@@ -42,7 +42,6 @@ final class HomeCharacterSpeechController: NSObject, ObservableObject {
 
         let text = sentence.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else {
-            completion()
             return
         }
 
@@ -65,9 +64,12 @@ final class HomeCharacterSpeechController: NSObject, ObservableObject {
         }
         #endif
 
-        self.completion = completion
         isSpeaking = true
-        synthesizer.speak(utterance)
+
+        await withCheckedContinuation { continuation in
+            speechContinuation = continuation
+            synthesizer.speak(utterance)
+        }
     }
 
     func stop() {
@@ -103,12 +105,14 @@ final class HomeCharacterSpeechController: NSObject, ObservableObject {
         return voice
     }
 
-    private func finishSpeaking() {
+    private func finishSpeaking(resetReplacingSpeech: Bool = true) {
         isSpeaking = false
-        let completion = completion
-        self.completion = nil
-        isReplacingSpeech = false
-        completion?()
+        let speechContinuation = speechContinuation
+        self.speechContinuation = nil
+        if resetReplacingSpeech {
+            isReplacingSpeech = false
+        }
+        speechContinuation?.resume()
     }
 }
 
