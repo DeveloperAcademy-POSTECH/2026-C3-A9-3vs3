@@ -10,6 +10,7 @@ import SwiftUI
 struct MainContainerView: View {
     @AppStorage(AppStorageKey.hasCompletedOnboarding) private var isOnboardingCompleted: Bool = false
     @State private var selectedTab = 0
+    @State private var shouldFocusDictionarySearch = false
     @Namespace private var containerNamespace
     @StateObject private var speechViewModel = SpeechViewModel()
 
@@ -23,11 +24,16 @@ struct MainContainerView: View {
                     ZStack(alignment: .bottom) {
                         ZStack {
                             if selectedTab == 0 {
-                                HomeView()
+                                HomeView {
+                                    shouldFocusDictionarySearch = true
+                                    selectedTab = 2
+                                }
                             } else if selectedTab == 1 {
                                 SpeechView(namespace: containerNamespace, viewModel: speechViewModel)
                             } else if selectedTab == 2 {
-                                DictionaryView()
+                                DictionaryView(
+                                    shouldFocusSearch: $shouldFocusDictionarySearch
+                                )
                             }
                         }
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)

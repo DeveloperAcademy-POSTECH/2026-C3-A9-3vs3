@@ -9,7 +9,10 @@ import SwiftUI
 
 struct SearchField: View {
     @Binding var text: String
-    
+    @Binding var shouldFocus: Bool
+
+    @FocusState private var isFocused: Bool
+
     var body: some View {
         HStack(alignment:.center, spacing: 8){
             Image("Search")
@@ -25,6 +28,7 @@ struct SearchField: View {
                     .font(.custom("Pretendard-Medium", size: 16))
                     .foregroundStyle(Color("Gray#1"))
             )
+            .focused($isFocused)
             .submitLabel(.search)
             .foregroundStyle(.white)
             .pretendard(.medium, size: 16)
@@ -36,5 +40,14 @@ struct SearchField: View {
                 .strokeBorder(Color("Gray#3"), lineWidth: 1)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .task(id: shouldFocus) {
+            guard shouldFocus else { return }
+
+            try? await Task.sleep(for: .milliseconds(200))
+
+            guard !Task.isCancelled else { return }
+            isFocused = true
+            shouldFocus = false
+        }
     }
 }
