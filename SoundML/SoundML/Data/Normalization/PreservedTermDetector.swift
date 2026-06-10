@@ -10,7 +10,7 @@ import Foundation
 struct PreservedTermDetector: PreservedTermDetecting {
     private let terms: [String]
 
-    init(terms: [String] = ProperNoun.contextualStrings) {
+    init(terms: [String] = []) {
         self.terms = terms.sorted { $0.count > $1.count }
     }
 

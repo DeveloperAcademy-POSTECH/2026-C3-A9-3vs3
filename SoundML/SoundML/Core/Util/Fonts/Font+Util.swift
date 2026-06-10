@@ -1,5 +1,5 @@
 //
-//  FontExtension.swift
+//  Font+Util.swift
 //  SoundML
 //
 //  Created by 하진엽 on 5/29/26.
@@ -39,11 +39,5 @@ struct PretendardTextStyle: ViewModifier {
             .font(.pretendard(weight, size: size))
             .tracking(letterSpacing)
             .lineSpacing(lineSpacing)
-    }
-}
-
-extension View {
-    func pretendard(_ weight: PretendardWeight, size: CGFloat) -> some View {
-        modifier(PretendardTextStyle(weight: weight, size: size))
     }
 }

@@ -38,5 +38,6 @@ struct SearchResults: View {
         }
         .padding(.top, 16)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.white)
     }
 }

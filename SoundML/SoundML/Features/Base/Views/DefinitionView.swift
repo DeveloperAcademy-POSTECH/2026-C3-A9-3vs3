@@ -25,8 +25,8 @@ struct DefinitionView: View {
                     VStack(alignment: .leading, spacing: 4) {
                         HStack(alignment: .center, spacing: 16) {
                             Text(data.term)
-                                .pretendard(.semibold, size: 48)
-                                .frame(height: 67)
+                                .pretendard(.semibold, size: 36)
+                                .frame(height: 48)
                                 .foregroundStyle(.black)
                             
                             TTSButton {

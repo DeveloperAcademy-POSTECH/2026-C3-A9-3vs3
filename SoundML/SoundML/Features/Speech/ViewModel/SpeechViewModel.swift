@@ -8,14 +8,6 @@
 import Combine
 import Foundation
 
-struct TranscriptDisplaySegment: Identifiable {
-    let id = UUID()
-    let text: String
-    let annotationKind: TranscriptAnnotationKind?
-    let tagNumber: Int?
-    let word: PangyoWordDTO?
-}
-
 @MainActor
 final class SpeechViewModel: ObservableObject {
     @Published private(set) var rawTranscript = ""
@@ -23,11 +15,21 @@ final class SpeechViewModel: ObservableObject {
     @Published private(set) var transcript = ""
     @Published private(set) var transcriptSegments: [TranscriptDisplaySegment] = []
     @Published private(set) var isRecording = false
+    @Published private(set) var isRecognitionTransitioning = false
     @Published private(set) var audioLevel: CGFloat = 0
     @Published var errorMessage: String?
 
     private let speechRecognitionService: SpeechRecognitionService
     private let transcriptNormalizer: TranscriptNormalizing
+    private let silenceThreshold: Float = 0.03
+    private let silenceDuration: Duration = .seconds(3)
+    private var silenceStopTask: Task<Void, Never>?
+    private var recognitionState: RecognitionState = .idle {
+        didSet {
+            isRecording = recognitionState == .recording
+            isRecognitionTransitioning = recognitionState.isTransitioning
+        }
+    }
 
     init(
         speechRecognitionService: SpeechRecognitionService,
@@ -47,11 +49,18 @@ final class SpeechViewModel: ObservableObject {
     
 //MARK: - STT
     func startRecognition() {
+        guard recognitionState == .idle else {
+            return
+        }
+
+        recognitionState = .starting
+
         Task {
             do {
+                cancelSilenceStopTask()
                 resetTranscript()
                 try await speechRecognitionService.startRecognition()
-                isRecording = speechRecognitionService.isRecording
+                recognitionState = speechRecognitionService.isRecording ? .recording : .idle
                 errorMessage = nil
             } catch {
                 handleError(error)
@@ -60,20 +69,37 @@ final class SpeechViewModel: ObservableObject {
     }
 
     func stopRecognition() {
+        cancelSilenceStopTask()
+
+        guard recognitionState == .recording || speechRecognitionService.isRecording else {
+            return
+        }
+
+        recognitionState = .stopping
+
         #if DEBUG
         print("[SpeechViewModel] stopRecognition() called. wasRecording=\(isRecording)")
         #endif
-        speechRecognitionService.stopRecognition()
-        isRecording = speechRecognitionService.isRecording
-        #if DEBUG
-        print("[SpeechViewModel] stopRecognition() completed. isRecording=\(isRecording)")
-        #endif
+
+        Task {
+            await speechRecognitionService.stopRecognition()
+            recognitionState = .idle
+            audioLevel = 0
+
+            #if DEBUG
+            print("[SpeechViewModel] stopRecognition() completed. isRecording=\(isRecording)")
+            #endif
+        }
     }
 
     func toggleRecognition() {
-        if isRecording {
+        guard !isRecognitionTransitioning else {
+            return
+        }
+
+        if recognitionState == .recording {
             stopRecognition()
-        } else {
+        } else if recognitionState == .idle {
             startRecognition()
         }
     }
@@ -82,16 +108,6 @@ final class SpeechViewModel: ObservableObject {
         speechRecognitionService.onTranscript = { [weak self] transcript in
             Task { @MainActor in
                 guard let self else { return }
-
-                if self.shouldStopForTranscriptReset(incomingTranscript: transcript) {
-                    #if DEBUG
-                    print("[SpeechViewModel] transcript reset detected. stop recognition.")
-                    print("[SpeechViewModel] previous=\(self.rawTranscript)")
-                    print("[SpeechViewModel] incoming=\(transcript)")
-                    #endif
-                    self.stopRecognition()
-                    return
-                }
 
                 let normalizationResult = self.transcriptNormalizer.normalizeWithAnnotations(transcript)
                 self.applyNormalizationResult(normalizationResult)
@@ -105,17 +121,14 @@ final class SpeechViewModel: ObservableObject {
         }
 
         speechRecognitionService.onAudioLevel = { [weak self] level in
-            guard let self else { return }
-
-            let targetLevel = CGFloat(level)
-            let smoothing: CGFloat = targetLevel > audioLevel ? 0.45 : 0.18
-            audioLevel += (targetLevel - audioLevel) * smoothing
+            self?.handleAudioLevel(level)
         }
     }
 
     private func handleError(_ error: Error) {
+        cancelSilenceStopTask()
         errorMessage = error.localizedDescription
-        isRecording = speechRecognitionService.isRecording
+        recognitionState = speechRecognitionService.isRecording ? .recording : .idle
     }
 
     private func resetTranscript() {
@@ -136,25 +149,6 @@ final class SpeechViewModel: ObservableObject {
             text: result.text,
             annotations: result.annotations
         )
-    }
-
-    private func shouldStopForTranscriptReset(incomingTranscript: String) -> Bool {
-        guard isRecording else {
-            return false
-        }
-
-        let previousTranscript = rawTranscript.trimmingCharacters(in: .whitespacesAndNewlines)
-        let nextTranscript = incomingTranscript.trimmingCharacters(in: .whitespacesAndNewlines)
-
-        guard !previousTranscript.isEmpty else {
-            return false
-        }
-
-        guard !nextTranscript.isEmpty else {
-            return true
-        }
-
-        return nextTranscript.count + 8 < previousTranscript.count
     }
 
     private func makeDisplaySegments(
@@ -214,5 +208,64 @@ final class SpeechViewModel: ObservableObject {
         }
 
         return segments
+    }
+
+    private func handleAudioLevel(_ level: Float) {
+        let targetLevel = CGFloat(level)
+        let smoothing: CGFloat = targetLevel > audioLevel ? 0.45 : 0.18
+        audioLevel += (targetLevel - audioLevel) * smoothing
+
+        guard recognitionState == .recording else {
+            cancelSilenceStopTask()
+            return
+        }
+
+        if level > silenceThreshold {
+            cancelSilenceStopTask()
+        } else {
+            scheduleSilenceStopTaskIfNeeded()
+        }
+    }
+
+    private func scheduleSilenceStopTaskIfNeeded() {
+        guard silenceStopTask == nil else {
+            return
+        }
+
+        silenceStopTask = Task { @MainActor in
+            try? await Task.sleep(for: silenceDuration)
+
+            guard !Task.isCancelled,
+                  recognitionState == .recording else {
+                return
+            }
+
+            #if DEBUG
+            print("[SpeechViewModel] silence detected for \(silenceDuration). stop recognition.")
+            #endif
+
+            stopRecognition()
+        }
+    }
+
+    private func cancelSilenceStopTask() {
+        silenceStopTask?.cancel()
+        silenceStopTask = nil
+    }
+}
+
+private enum RecognitionState: Equatable {
+    case idle
+    case starting
+    case recording
+    case stopping
+
+    var isTransitioning: Bool {
+        switch self {
+        case .starting, .stopping:
+            return true
+        case .idle, .recording:
+            return false
+        }
     }
 }
