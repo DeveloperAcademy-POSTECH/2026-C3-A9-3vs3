@@ -8,6 +8,8 @@
 import SwiftUI
 
 struct HomeView: View {
+    let onSearchTap: () -> Void
+
     @AppStorage(AppStorageKey.nickname) private var storedNickname: String = "바우와우"
     @AppStorage(AppStorageKey.homeAnimationName) private var storedAnimationName: String = ""
     @AppStorage(AppStorageKey.homeAnimationDate) private var storedAnimationDate: String = ""
@@ -42,7 +44,7 @@ struct HomeView: View {
                 .ignoresSafeArea()
             VStack(alignment: .center, spacing: 16) {
                 VStack(alignment: .leading, spacing: 0) {
-                    HomeBar()
+                    HomeBar(onSearchTap: onSearchTap)
                     HStack(alignment: .center, spacing: 0){
                         VStack(alignment: .leading, spacing: 0) {
                             Nickname(nickname: storedNickname)
@@ -104,5 +106,5 @@ struct HomeView: View {
 }
 
 #Preview {
-    HomeView()
+    HomeView(onSearchTap: {})
 }

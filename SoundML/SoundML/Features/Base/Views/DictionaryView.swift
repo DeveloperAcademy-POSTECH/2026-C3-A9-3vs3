@@ -21,6 +21,8 @@ struct PangyoTerm: Identifiable, Hashable {
 }
 
 struct DictionaryView: View {
+    let focusRequest: Int
+
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \SearchHistoryEntity.searchedAt, order: .reverse) private var searchHistories: [SearchHistoryEntity]
 
@@ -76,7 +78,7 @@ struct DictionaryView: View {
                 VStack(alignment: .leading, spacing: 12) {
                     DictionaryBar()
                     VStack(alignment: .leading, spacing: 24) {
-                        SearchField(text: $serchTerm)
+                        SearchField(text: $serchTerm, focusRequest: focusRequest)
 
                         if !searchHistories.isEmpty && serchTerm.isEmpty {
                             ScrollView(.horizontal, showsIndicators: false) {
@@ -308,7 +310,7 @@ struct DictionaryView: View {
 
 #Preview {
     NavigationStack {
-        DictionaryView()
+        DictionaryView(focusRequest: 0)
     }
     .modelContainer(for: SearchHistoryEntity.self, inMemory: true)
 }
