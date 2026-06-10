@@ -168,7 +168,7 @@ struct TabBar: View {
 
     private var micButtonIcon: Image {
         if shouldShowStopFeedback {
-            return Image(systemName: "checkmark")
+            return Image("check")
         }
 
         return Image(selectedTab == 1 && isRecording ? "SoundIcon" : "Mic")
