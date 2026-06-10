@@ -12,19 +12,6 @@ struct LocalNotificationCenter {
 
     private init() {}
 
-    func refreshDailyLearningNotificationIfNeeded() async -> Bool {
-        let pendingRequests = await notificationCenter.pendingNotificationRequests()
-        let scheduledRequestCount = pendingRequests.filter {
-            $0.identifier.hasPrefix("\(dailyLearningIdentifier)_")
-        }.count
-
-        guard scheduledRequestCount >= scheduledDayCount / 2 else {
-            return await scheduleDailyLearningNotification()
-        }
-
-        return true
-    }
-
     func scheduleDailyLearningNotification() async -> Bool {
         do {
             let isAuthorized = try await requestAuthorizationIfNeeded()

@@ -9,7 +9,6 @@ import SwiftUI
 
 struct MainContainerView: View {
     @AppStorage(AppStorageKey.hasCompletedOnboarding) private var isOnboardingCompleted: Bool = false
-    @AppStorage(AppStorageKey.isNotificationEnabled) private var isNotificationEnabled: Bool = true
     @State private var selectedTab = 0
     @State private var shouldFocusDictionarySearch = false
     @Namespace private var containerNamespace
@@ -67,13 +66,6 @@ struct MainContainerView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .animation(.easeInOut(duration: 0.5), value: isOnboardingCompleted)
-        .task {
-            guard isOnboardingCompleted, isNotificationEnabled else {
-                return
-            }
-
-            _ = await LocalNotificationCenter.shared.refreshDailyLearningNotificationIfNeeded()
-        }
     }
 }
 
