@@ -15,6 +15,8 @@ struct HomeView: View {
     @AppStorage(AppStorageKey.homeAnimationDate) private var storedAnimationDate: String = ""
     @StateObject private var speechController = HomeCharacterSpeechController()
     @State private var isCharacterAnimationPlaying = false
+    @State private var speechTask: Task<Void, Never>?
+    @State private var speechRequestID = 0
 
     private var todayAnimationName: String {
         HomeAnimationCatalog.names.contains(storedAnimationName)
@@ -103,6 +105,8 @@ struct HomeView: View {
             speechController.prepare(for: newValue)
         }
         .onDisappear {
+            speechTask?.cancel()
+            speechTask = nil
             speechController.stop()
             isCharacterAnimationPlaying = false
         }
@@ -122,12 +126,21 @@ struct HomeView: View {
 
     private func speakTodayMessage(sentence: String) {
         let message = "\(storedNickname). \(sentence)"
+        let characterName = todayAnimationName
+        speechRequestID += 1
+        let requestID = speechRequestID
 
+        speechTask?.cancel()
         isCharacterAnimationPlaying = true
-        speechController.speakSentence(
-            message,
-            for: todayAnimationName
-        ) {
+
+        speechTask = Task {
+            await speechController.speakSentence(message, for: characterName)
+
+            guard !Task.isCancelled,
+                  requestID == speechRequestID else {
+                return
+            }
+
             isCharacterAnimationPlaying = false
         }
     }

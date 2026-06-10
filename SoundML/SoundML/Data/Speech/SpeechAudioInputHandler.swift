@@ -28,7 +28,8 @@ final class SpeechAudioInputHandler {
 
     func startInputStream(
         analysisFormat: AVAudioFormat,
-        onAudioLevel: (@MainActor @Sendable (Float) -> Void)?
+        onAudioLevel: (@MainActor @Sendable (Float) -> Void)?,
+        onBufferOverflow: (@MainActor @Sendable () -> Void)?
     ) throws -> AsyncStream<AnalyzerInput> {
         let inputNode = audioEngine.inputNode
         let inputFormat = inputNode.outputFormat(forBus: 0)
@@ -45,7 +46,8 @@ final class SpeechAudioInputHandler {
             analysisFormat: analysisFormat,
             audioConverter: audioConverter,
             inputBuilder: inputBuilder,
-            onAudioLevel: onAudioLevel
+            onAudioLevel: onAudioLevel,
+            onBufferOverflow: onBufferOverflow
         )
 
         audioEngine.prepare()
@@ -86,7 +88,8 @@ final class SpeechAudioInputHandler {
         analysisFormat: AVAudioFormat,
         audioConverter: AVAudioConverter?,
         inputBuilder: AsyncStream<AnalyzerInput>.Continuation,
-        onAudioLevel: (@MainActor @Sendable (Float) -> Void)?
+        onAudioLevel: (@MainActor @Sendable (Float) -> Void)?,
+        onBufferOverflow: (@MainActor @Sendable () -> Void)?
     ) {
         inputNode.removeTap(onBus: 0)
 
@@ -109,7 +112,12 @@ final class SpeechAudioInputHandler {
                 return
             }
 
-            inputBuilder.yield(AnalyzerInput(buffer: analyzerBuffer))
+            let yieldResult = inputBuilder.yield(AnalyzerInput(buffer: analyzerBuffer))
+            if case .dropped(_) = yieldResult {
+                Task { @MainActor in
+                    onBufferOverflow?()
+                }
+            }
         }
     }
 
