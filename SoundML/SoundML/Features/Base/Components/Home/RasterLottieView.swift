@@ -1,38 +1,25 @@
 import SwiftUI
 import UIKit
 
-enum HomeAnimationCatalog {
-    static let names = [
-        "homeCharacter1",
-        "homeCharacter2",
-        "homeCharacter3",
-        "homeCharacter4"
-    ]
-
-    static func randomName(excluding currentName: String? = nil) -> String {
-        let candidates = names.filter { $0 != currentName }
-        return candidates.randomElement() ?? names[0]
-    }
-
-    static func scale(for resourceName: String) -> CGFloat {
-        switch resourceName {
-        case "homeCharacter2", "homeCharacter4":
-            return 1.2
-        default:
-            return 1
-        }
-    }
-
-}
-
 struct RasterLottieView: View {
     let resourceName: String
+    let isPlaying: Bool
+    let onTap: () -> Void
 
     @State private var frames: [UIImage] = []
     @State private var currentFrame = 0
     @State private var frameRate = 1.0
-    @State private var isPlaying = false
     @State private var playbackTask: Task<Void, Never>?
+
+    init(
+        resourceName: String,
+        isPlaying: Bool = false,
+        onTap: @escaping () -> Void = {}
+    ) {
+        self.resourceName = resourceName
+        self.isPlaying = isPlaying
+        self.onTap = onTap
+    }
 
     var body: some View {
         ZStack {
@@ -56,13 +43,21 @@ struct RasterLottieView: View {
         .clipped()
         .contentShape(Rectangle())
         .onTapGesture {
-            playOnce()
+            playLoop()
+            onTap()
         }
         .task(id: resourceName) {
             loadAnimation(resourceName: resourceName)
         }
+        .onChange(of: isPlaying) { _, newValue in
+            if newValue {
+                playLoop()
+            } else {
+                stopPlayback()
+            }
+        }
         .onDisappear {
-            playbackTask?.cancel()
+            stopPlayback()
         }
     }
 
@@ -70,7 +65,6 @@ struct RasterLottieView: View {
         playbackTask?.cancel()
         frames = []
         currentFrame = 0
-        isPlaying = false
 
         guard let url = Bundle.main.url(forResource: resourceName, withExtension: "json"),
               let data = try? Data(contentsOf: url),
@@ -99,25 +93,32 @@ struct RasterLottieView: View {
         frames = decodedFrames
         frameRate = object["fr"] as? Double ?? 1.0
         currentFrame = 0
+
+        if isPlaying {
+            playLoop()
+        }
     }
 
-    private func playOnce() {
-        guard !isPlaying, frames.count > 1 else { return }
-
-        isPlaying = true
+    private func playLoop() {
+        guard playbackTask == nil, frames.count > 1 else { return }
 
         playbackTask = Task { @MainActor in
             let frameDuration = UInt64((1.0 / max(frameRate, 1.0)) * 1_000_000_000)
 
-            for index in frames.indices {
-                guard !Task.isCancelled else { return }
+            while !Task.isCancelled {
+                for index in frames.indices {
+                    guard !Task.isCancelled else { return }
 
-                currentFrame = index
-                try? await Task.sleep(nanoseconds: frameDuration)
+                    currentFrame = index
+                    try? await Task.sleep(nanoseconds: frameDuration)
+                }
             }
-
-            currentFrame = 0
-            isPlaying = false
         }
+    }
+
+    private func stopPlayback() {
+        playbackTask?.cancel()
+        playbackTask = nil
+        currentFrame = 0
     }
 }

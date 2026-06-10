@@ -13,6 +13,8 @@ struct HomeView: View {
     @AppStorage(AppStorageKey.nickname) private var storedNickname: String = "바우와우"
     @AppStorage(AppStorageKey.homeAnimationName) private var storedAnimationName: String = ""
     @AppStorage(AppStorageKey.homeAnimationDate) private var storedAnimationDate: String = ""
+    @StateObject private var speechController = HomeCharacterSpeechController()
+    @State private var isCharacterAnimationPlaying = false
 
     private var todayAnimationName: String {
         HomeAnimationCatalog.names.contains(storedAnimationName)
@@ -51,8 +53,14 @@ struct HomeView: View {
                             RandomSentence(sentence: todayWord.dailySentence, term: todayWord.word)
                         }
                         .padding(.leading, 8)
-                        .frame(maxWidth: .infinity, alignment: .leading) // 문장 길이 제한 있을 것 같음..
-                        RasterLottieView(resourceName: todayAnimationName)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        RasterLottieView(
+                            resourceName: todayAnimationName,
+                            isPlaying: isCharacterAnimationPlaying,
+                            onTap: {
+                                speakTodayMessage(sentence: todayWord.dailySentence)
+                            }
+                        )
                     }
                     .padding(.horizontal, 16)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -89,6 +97,14 @@ struct HomeView: View {
         .ignoresSafeArea()
         .onAppear {
             refreshDailyAnimationIfNeeded()
+            speechController.prepare(for: todayAnimationName)
+        }
+        .onChange(of: todayAnimationName) { _, newValue in
+            speechController.prepare(for: newValue)
+        }
+        .onDisappear {
+            speechController.stop()
+            isCharacterAnimationPlaying = false
         }
     }
 
@@ -102,6 +118,18 @@ struct HomeView: View {
 
         storedAnimationName = HomeAnimationCatalog.randomName(excluding: storedAnimationName)
         storedAnimationDate = todayKey
+    }
+
+    private func speakTodayMessage(sentence: String) {
+        let message = "\(storedNickname). \(sentence)"
+
+        isCharacterAnimationPlaying = true
+        speechController.speakSentence(
+            message,
+            for: todayAnimationName
+        ) {
+            isCharacterAnimationPlaying = false
+        }
     }
 }
 
