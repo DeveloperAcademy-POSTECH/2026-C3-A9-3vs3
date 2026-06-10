@@ -110,34 +110,98 @@ struct TranscriptNormalizer: TranscriptNormalizing {
             annotations: &annotations
         )
 
+        let sourceResult = applySourceReplacements(
+            matches: sortedMatches,
+            preservedSpans: preservedSpans,
+            to: text
+        )
+
         return TranscriptNormalizationResult(
-            sourceText: text,
-            sourceAnnotations: makeSourceAnnotations(
-                matches: sortedMatches,
-                preservedSpans: preservedSpans
-            ),
+            sourceText: sourceResult.text,
+            sourceAnnotations: sourceResult.annotations,
             text: normalizedText,
             annotations: annotations
         )
     }
 
-    private func makeSourceAnnotations(
+    private func applySourceReplacements(
         matches: [DictionaryTermMatch],
-        preservedSpans: [TextSpan]
-    ) -> [TranscriptTextAnnotation] {
-        let preservedAnnotations = preservedSpans.map {
-            TranscriptTextAnnotation(range: $0.range, kind: .preservedTerm)
-        }
-        let pangyoWordAnnotations = matches.map {
-            TranscriptTextAnnotation(
-                range: $0.aliasRange,
-                kind: .switchedPangyoWord,
-                word: $0.word
+        preservedSpans: [TextSpan],
+        to text: String
+    ) -> (text: String, annotations: [TranscriptTextAnnotation]) {
+        var sourceText = ""
+        var annotations: [TranscriptTextAnnotation] = []
+        var cursor = text.startIndex
+
+        for match in matches {
+            appendText(
+                String(text[cursor..<match.aliasRange.lowerBound]),
+                sourceRange: cursor..<match.aliasRange.lowerBound,
+                sourceText: text,
+                preservedSpans: preservedSpans,
+                to: &sourceText,
+                annotations: &annotations
             )
+
+            let sourceReplacement = sourceReplacement(for: match)
+            let replacementLowerBound = sourceText.endIndex
+            sourceText += sourceReplacement.text
+            let annotationUpperBound = sourceText.index(
+                replacementLowerBound,
+                offsetBy: sourceReplacement.annotationText.count
+            )
+
+            if replacementLowerBound < annotationUpperBound {
+                annotations.append(
+                    TranscriptTextAnnotation(
+                        range: replacementLowerBound..<annotationUpperBound,
+                        kind: .switchedPangyoWord,
+                        word: match.word
+                    )
+                )
+            }
+
+            cursor = sourceReplacement.range.upperBound
         }
 
-        return (preservedAnnotations + pangyoWordAnnotations).sorted {
-            $0.range.lowerBound < $1.range.lowerBound
+        appendText(
+            String(text[cursor..<text.endIndex]),
+            sourceRange: cursor..<text.endIndex,
+            sourceText: text,
+            preservedSpans: preservedSpans,
+            to: &sourceText,
+            annotations: &annotations
+        )
+
+        return (sourceText, annotations)
+    }
+
+    private func sourceReplacement(for match: DictionaryTermMatch) -> (
+        range: Range<String.Index>,
+        text: String,
+        annotationText: String
+    ) {
+        let sourceWord = match.word.word
+
+        guard let particle = match.particle else {
+            return (match.aliasRange, sourceWord, sourceWord)
+        }
+
+        switch particleHandler.particleAction(for: particle, replacementText: sourceWord) {
+        case .keep:
+            return (match.aliasRange, sourceWord, sourceWord)
+        case .drop:
+            return (
+                match.aliasRange.lowerBound..<particle.range.upperBound,
+                sourceWord,
+                sourceWord
+            )
+        case .replace(let replacementParticle):
+            return (
+                match.aliasRange.lowerBound..<particle.range.upperBound,
+                sourceWord + replacementParticle,
+                sourceWord
+            )
         }
     }
 
