@@ -104,7 +104,7 @@ struct DictionaryView: View {
                             }
                         }
                     }
-                    .padding(.horizontal, 16)
+                    .padding(.leading, 16)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .padding(.bottom, 24)
