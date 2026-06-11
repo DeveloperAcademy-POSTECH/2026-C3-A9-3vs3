@@ -122,6 +122,7 @@ struct TranslatorTextFactory {
         fallbackText: String,
         fallbackColor: Color,
         defaultColor: Color,
+        annotationColor: Color? = nil,
         style: Style = .speech,
         linkFor: (PangyoWordDTO) -> URL?
     ) -> AttributedString {
@@ -134,6 +135,7 @@ struct TranslatorTextFactory {
                 segmentText(
                     segment,
                     defaultColor: defaultColor,
+                    annotationColor: annotationColor,
                     style: style,
                     linkFor: linkFor
                 )
@@ -145,10 +147,11 @@ struct TranslatorTextFactory {
         _ text: String,
         annotation: TranscriptTextAnnotation,
         tagNumber: Int?,
+        annotationColor: Color? = nil,
         style: Style,
         linkFor: (PangyoWordDTO) -> URL?
     ) -> AttributedString {
-        let color = color(for: annotation.kind)
+        let color = annotationColor ?? color(for: annotation.kind)
         var string = AttributedString(text)
         string.font = .pretendard(.medium, size: style.fontSize)
         string.kern = style.kern
@@ -180,6 +183,7 @@ struct TranslatorTextFactory {
     private static func segmentText(
         _ segment: TranscriptDisplaySegment,
         defaultColor: Color,
+        annotationColor: Color?,
         style: Style,
         linkFor: (PangyoWordDTO) -> URL?
     ) -> AttributedString {
@@ -197,6 +201,7 @@ struct TranslatorTextFactory {
             segment.text,
             annotation: annotation,
             tagNumber: segment.tagNumber,
+            annotationColor: annotationColor,
             style: style,
             linkFor: linkFor
         )
@@ -207,7 +212,7 @@ struct TranslatorTextFactory {
         case .preservedTerm:
             return .blue
         case .switchedPangyoWord:
-            return .red
+            return .green
         }
     }
 }

@@ -95,26 +95,3 @@ struct DefinitionView: View {
         example: "이번 의사결정은 씨레벨에서 컨펌이 필요합니다."
     ))
 }
-
-private struct SwipeBackGestureEnabler: UIViewControllerRepresentable {
-    func makeUIViewController(context: Context) -> UIViewController {
-        UIViewController()
-    }
-
-    func updateUIViewController(_ uiViewController: UIViewController, context: Context) {
-        DispatchQueue.main.async {
-            guard let navigationController = uiViewController.navigationController else {
-                return
-            }
-
-            navigationController.interactivePopGestureRecognizer?.isEnabled = true
-            navigationController.interactivePopGestureRecognizer?.delegate = nil
-        }
-    }
-}
-
-private extension View {
-    func enableSwipeBack() -> some View {
-        background(SwipeBackGestureEnabler())
-    }
-}

@@ -29,6 +29,7 @@ final class SpeechRecognitionService {
     var onTranscript: ((String) -> Void)?
     var onError: ((Error) -> Void)?
     var onAudioLevel: (@MainActor @Sendable (Float) -> Void)?
+    var onInputBufferOverflow: (@MainActor @Sendable () -> Void)?
 
     convenience init(locale: Locale = Locale(identifier: "ko-KR")) {
         self.init(
@@ -91,7 +92,8 @@ final class SpeechRecognitionService {
             )
             let inputSequence = try audioInputHandler.startInputStream(
                 analysisFormat: analysisFormat,
-                onAudioLevel: onAudioLevel
+                onAudioLevel: onAudioLevel,
+                onBufferOverflow: onInputBufferOverflow
             )
 
             self.analyzer = analyzer

@@ -37,6 +37,9 @@ struct MainContainerView: View {
                             }
                         }
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+                        .transaction { transaction in
+                            transaction.animation = nil
+                        }
 
                         TabBar(
                             selectedTab: $selectedTab,
@@ -55,7 +58,6 @@ struct MainContainerView: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .transition(.opacity)
-                    .animation(.easeInOut(duration: 0.25), value: selectedTab)
                     .ignoresSafeArea()
                 }
                 

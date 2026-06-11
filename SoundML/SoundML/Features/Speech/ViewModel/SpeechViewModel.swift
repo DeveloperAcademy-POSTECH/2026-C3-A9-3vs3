@@ -22,7 +22,8 @@ final class SpeechViewModel: ObservableObject {
     private let speechRecognitionService: SpeechRecognitionService
     private let transcriptNormalizer: TranscriptNormalizing
     private let silenceThreshold: Float = 0.03
-    private let silenceDuration: Duration = .seconds(3)
+    private let silenceDuration: Duration = .seconds(2)
+    private let transcriptResetShrinkThreshold = 8
     private var silenceStopTask: Task<Void, Never>?
     private var recognitionState: RecognitionState = .idle {
         didSet {
@@ -109,6 +110,11 @@ final class SpeechViewModel: ObservableObject {
             Task { @MainActor in
                 guard let self else { return }
 
+                guard !self.shouldStopForTranscriptReset(nextTranscript: transcript) else {
+                    self.handleTranscriptReset()
+                    return
+                }
+
                 let normalizationResult = self.transcriptNormalizer.normalizeWithAnnotations(transcript)
                 self.applyNormalizationResult(normalizationResult)
             }
@@ -122,6 +128,10 @@ final class SpeechViewModel: ObservableObject {
 
         speechRecognitionService.onAudioLevel = { [weak self] level in
             self?.handleAudioLevel(level)
+        }
+
+        speechRecognitionService.onInputBufferOverflow = { [weak self] in
+            self?.handleInputBufferOverflow()
         }
     }
 
@@ -251,6 +261,41 @@ final class SpeechViewModel: ObservableObject {
     private func cancelSilenceStopTask() {
         silenceStopTask?.cancel()
         silenceStopTask = nil
+    }
+
+    private func handleInputBufferOverflow() {
+        guard recognitionState == .recording else {
+            return
+        }
+
+        #if DEBUG
+        print("[SpeechViewModel] input buffer overflow detected. stop recognition.")
+        #endif
+
+        stopRecognition()
+    }
+
+    private func shouldStopForTranscriptReset(nextTranscript: String) -> Bool {
+        guard recognitionState == .recording else {
+            return false
+        }
+
+        let previousText = rawTranscript.trimmingCharacters(in: .whitespacesAndNewlines)
+        let nextText = nextTranscript.trimmingCharacters(in: .whitespacesAndNewlines)
+
+        guard !previousText.isEmpty else {
+            return false
+        }
+
+        return nextText.isEmpty || nextText.count + transcriptResetShrinkThreshold < previousText.count
+    }
+
+    private func handleTranscriptReset() {
+        #if DEBUG
+        print("[SpeechViewModel] transcript reset detected. stop recognition.")
+        #endif
+
+        stopRecognition()
     }
 }
 

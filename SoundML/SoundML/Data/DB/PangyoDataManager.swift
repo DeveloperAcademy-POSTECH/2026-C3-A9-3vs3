@@ -12,6 +12,7 @@ final class PangyoDataManager {
     static let shared = PangyoDataManager()
     
     private(set) var pangyoWords: [PangyoWordDTO] = []
+    private(set) var sortedPangyoWords: [PangyoWordDTO] = []
     
     private init() {}
     
@@ -23,5 +24,12 @@ final class PangyoDataManager {
         }
         
         self.pangyoWords = decodedWords
+        self.sortedPangyoWords = Self.sortForDictionary(decodedWords)
+    }
+
+    static func sortForDictionary(_ words: [PangyoWordDTO]) -> [PangyoWordDTO] {
+        words.sorted {
+            $0.word.localizedStandardCompare($1.word) == .orderedAscending
+        }
     }
 }
