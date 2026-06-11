@@ -133,6 +133,7 @@ struct Translator: View {
         return TranslatorTextFactory.make(
             text: normalizationResult.text,
             annotations: normalizationResult.annotations,
+            annotationColor: .white,
             linkFor: transcriptLink(for:)
         )
     }

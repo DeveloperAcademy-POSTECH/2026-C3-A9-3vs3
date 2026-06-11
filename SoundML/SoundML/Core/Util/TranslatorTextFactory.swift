@@ -55,12 +55,14 @@ struct TranslatorTextFactory {
     static func make(
         text: String,
         annotations: [TranscriptTextAnnotation],
+        annotationColor: Color? = nil,
         linkFor: (PangyoWordDTO) -> URL?
     ) -> AttributedString {
         make(
             text: text,
             annotations: annotations,
             defaultColor: .white,
+            annotationColor: annotationColor,
             style: .translator,
             linkFor: linkFor
         )
@@ -70,6 +72,7 @@ struct TranslatorTextFactory {
         text: String,
         annotations: [TranscriptTextAnnotation],
         defaultColor: Color,
+        annotationColor: Color? = nil,
         style: Style,
         linkFor: (PangyoWordDTO) -> URL?
     ) -> AttributedString {
@@ -93,6 +96,7 @@ struct TranslatorTextFactory {
                     String(text[annotation.range]),
                     annotation: annotation,
                     tagNumber: annotation.kind == .switchedPangyoWord ? tagNumber : nil,
+                    annotationColor: annotationColor,
                     style: style,
                     linkFor: linkFor
                 )
