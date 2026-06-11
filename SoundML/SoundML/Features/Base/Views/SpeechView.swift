@@ -35,12 +35,11 @@ struct SpeechView: View {
                         annotationColor: .black,
                         linkFor: transcriptLink(for:)
                     ))
-                        .lineSpacing(9.6)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     Color.clear
                         .frame(height: 1)
                 }
-                .frame(height: 170, alignment: .topLeading)
+                .frame(height: 210, alignment: .topLeading)
                 .scrollPosition($pangyoScrollPosition)
                 .onScrollPhaseChange { _, newPhase in
                     updateActiveTranscriptScrollArea(.pangyo, isScrolling: newPhase.isScrolling)
@@ -77,12 +76,11 @@ struct SpeechView: View {
                             annotationColor: .white,
                             linkFor: transcriptLink(for:)
                         ))
-                            .lineSpacing(9.6)
                             .frame(maxWidth: .infinity, alignment: .leading)
                         Color.clear
                             .frame(height: 1)
                     }
-                    .frame(height: 170, alignment: .topLeading)
+                    .frame(height: 210, alignment: .topLeading)
                     .scrollPosition($normalizedScrollPosition)
                     .onScrollPhaseChange { _, newPhase in
                         updateActiveTranscriptScrollArea(.normalized, isScrolling: newPhase.isScrolling)
